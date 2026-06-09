@@ -12,11 +12,34 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Fictional billing ops app for Fieldnote Workspace. Operator Avery Quinn. No auth. No real companies.
 
-Catalog prices are fixed: Starter **$49**, Growth **$99**, Scale **$249**. Never invent a fourth price, live ARR, or a real customer name.
+Catalog prices are fixed: Starter **$49**, Growth **$99**, Scale **$249** (`lib/plans.ts`). Never invent a fourth price, live ARR, or a real customer name.
 
-## Run
+## Install, seed, run
 
 ```bash
 npm install
+npm run setup   # prisma generate + seed
 npm run dev     # port 43173, not 3000
 ```
+
+The SQLite file is `prisma/dev.db` (gitignored); the URL is hardcoded in `prisma/schema.prisma`. The seed runs `prisma db push` first and reloads deterministic data, so it is safe to re-run. The book date is **2026-08-23**.
+
+## Tests
+
+- `npm test` runs unit and route tests.
+
+Do not loosen or skip a test to make the suite green.
+
+## Product constraints
+
+- Prices only from `lib/plans.ts`. Format money with `formatUsd`; store cents.
+- Customer names only from `prisma/seed.ts`. Emails use `.example`.
+- Age anything against `DEMO_AS_OF` in `lib/clock.ts`, never `Date.now()`.
+- Comments in code must not cite Slack, GitHub, or issue-tracker URLs.
+
+## Agents and skills
+
+| Path | Role |
+| --- | --- |
+| `.cursor/skills/start-ledgerly/` | Start the app, seeding only when needed |
+| `.cursor/skills/write-prisma-query/` | Invoice, dispute, and customer queries against the seed |

@@ -1,0 +1,32 @@
+---
+description: Ledgerly product voice, catalog prices, and fictional data
+alwaysApply: true
+---
+
+# Ledgerly
+
+You are working in a fictional B2B billing product. Write like a precise billing-ops tool, not a growth startup.
+
+## Never invent prices
+
+The catalog is only:
+
+- Starter — $49 (4900 cents)
+- Growth — $99 (9900 cents)
+- Scale — $249 (24900 cents)
+
+Do not invent $79, $199, usage overage, ARR, or "enterprise" pricing. Read amounts from `lib/plans.ts` or the seed. Format with `formatUsd`.
+
+## Never use real companies or PII
+
+Customers come from the seed only: the ten Fieldnote book accounts in `prisma/seed.ts`. Emails use `.example`. The signed-in operator is Avery Quinn (`lib/session.ts`). Do not add a real customer, a real company, or a real person.
+
+## Data and dates
+
+- Money is integer cents. Store cents, format at the edge.
+- The book date is fixed at 23 Aug 2026 (`lib/clock.ts`). Age invoices against `DEMO_AS_OF`, never `Date.now()`.
+- Dispute `dsp_1043` claims $400 against a $249 Scale invoice. That is valid input: credits are capped at the plan price by `lib/dispute-credit.ts`.
+
+## Voice
+
+Calm, specific, short. Prefer "invoice" and "credit" over "synergy." UI copy should sound like Fieldnote, not "Welcome to your app."
