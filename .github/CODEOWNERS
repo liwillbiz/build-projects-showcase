@@ -1,0 +1,30 @@
+# Ledgerly ownership map. Each line names the owning role; claimed members
+# are recorded in the team roster, not here.
+
+# PM
+/prds/                    @liwillbiz
+/CHANGELOG.md             @liwillbiz
+/lib/plans.ts             @liwillbiz
+
+# Designer
+/app/globals.css          @liwillbiz
+/components/ui/           @liwillbiz
+/tests/a11y/              @liwillbiz
+
+# Frontend
+/app/                     @liwillbiz
+/components/              @liwillbiz
+/lib/dashboard.ts         @liwillbiz
+
+# Backend
+/prisma/                  @liwillbiz
+/app/api/                 @liwillbiz
+/lib/data.ts              @liwillbiz
+/lib/dispute-credit.ts    @liwillbiz
+/lib/disputes/            @liwillbiz
+
+# QA
+/tests/                   @liwillbiz
+/vitest.config.ts         @liwillbiz
+/vitest.a11y.config.ts    @liwillbiz
+/.github/                 @liwillbiz
