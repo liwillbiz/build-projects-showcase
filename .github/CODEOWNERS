@@ -1,0 +1,30 @@
+# Ledgerly ownership map. Each line names the owning function; the people behind each
+# function are recorded in the team roster, not here.
+
+# Product (Maya Chen, PM)
+/prds/                    @liwillbiz
+/CHANGELOG.md             @liwillbiz
+/lib/plans.ts             @liwillbiz
+
+# Design (Noor Haddad)
+/app/globals.css          @liwillbiz
+/components/ui/           @liwillbiz
+/tests/a11y/              @liwillbiz
+
+# Frontend (Sam Okafor)
+/app/                     @liwillbiz
+/components/              @liwillbiz
+/lib/dashboard.ts         @liwillbiz
+
+# Backend (Diego Ramos)
+/prisma/                  @liwillbiz
+/app/api/                 @liwillbiz
+/lib/data.ts              @liwillbiz
+/lib/dispute-credit.ts    @liwillbiz
+/lib/disputes/            @liwillbiz
+
+# QA (Lena Park)
+/tests/                   @liwillbiz
+/vitest.config.ts         @liwillbiz
+/vitest.a11y.config.ts    @liwillbiz
+/.github/                 @liwillbiz

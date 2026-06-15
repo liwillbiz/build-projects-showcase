@@ -29,6 +29,7 @@ Next.js (App Router), React, Tailwind CSS, Prisma on SQLite (`prisma/dev.db`, cr
 | `components/` | Shared components and `components/ui` primitives |
 | `lib/` | Catalog, money, dates, data access, dispute credit, dashboard math |
 | `prisma/` | Schema and the deterministic seed book |
+| `prds/` | Product requirements |
 | `tests/` | Vitest suites |
 
 The book date is fixed at 23 Aug 2026 (`lib/clock.ts`) so totals, aging, and screenshots stay stable.
