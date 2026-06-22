@@ -4,6 +4,7 @@ All notable changes to Ledgerly, newest first. Each entry cites its pull request
 
 ## Unreleased
 
+- 2026-06-22 · Add the invoices list with search, the invoice detail page, and Settings. (PR-005)
 - 2026-06-15 · Add the Collections Command Center PRD, the ownership map, and the contributing guide. (PR-004)
 - 2026-06-09 · Add the SQLite schema, the deterministic Fieldnote seed book, read APIs, and catalog, money, and credit-cap helpers. (PR-003)
 - 2026-06-04 · Add the indigo design tokens for light and dark themes, and invoice and dispute status badges. (PR-002)
