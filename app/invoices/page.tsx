@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
+import { FilterPills } from "@/components/filter-pills";
 import { InvoiceTable } from "@/components/invoice-table";
 import { PageHeader } from "@/components/page-header";
 import { SearchField } from "@/components/search-field";
@@ -8,6 +9,15 @@ import { getInvoices } from "@/lib/data";
 export const metadata = {
   title: "Invoices",
 };
+
+const FILTERS = [
+  { id: "ALL", label: "All" },
+  { id: "OPEN", label: "Open" },
+  { id: "OVERDUE", label: "Overdue" },
+  { id: "PAID", label: "Paid" },
+  { id: "DRAFT", label: "Draft" },
+  { id: "VOID", label: "Void" },
+];
 
 export default async function InvoicesPage({
   searchParams,
@@ -28,6 +38,7 @@ export default async function InvoicesPage({
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <FilterPills pathname="/invoices" value={status} extra={{ q }} items={FILTERS} />
         <SearchField
           defaultValue={q}
           status={status}

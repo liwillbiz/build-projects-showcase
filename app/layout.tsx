@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { AppChrome } from "@/components/app-chrome";
+import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               "(function(){try{if(localStorage.getItem('ledgerly-theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();",
           }}
         />
-        <AppChrome>{children}</AppChrome>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

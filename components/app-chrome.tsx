@@ -15,6 +15,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { NoticeBell, type OpenDisputeNotice } from "@/components/notice-bell";
 import { Wordmark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CURRENT_OPERATOR } from "@/lib/session";
@@ -23,10 +24,19 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/invoices", label: "Invoices", icon: FileText },
+  { href: "/disputes", label: "Disputes", icon: Scale },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
-export function AppChrome({ children }: { children: ReactNode }) {
+export function AppChrome({
+  openDisputeCount,
+  openDisputes,
+  children,
+}: {
+  openDisputeCount: number;
+  openDisputes: OpenDisputeNotice[];
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -101,6 +111,11 @@ export function AppChrome({ children }: { children: ReactNode }) {
                     <Icon className="size-4" />
                     {item.label}
                   </span>
+                  {item.href === "/disputes" && openDisputeCount > 0 ? (
+                    <span className="rounded-full bg-indigo px-1.5 text-[11px] leading-5 text-primary-foreground">
+                      {openDisputeCount}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}
@@ -173,6 +188,7 @@ export function AppChrome({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-1 sm:gap-2">
             <ThemeToggle />
+            <NoticeBell openDisputeCount={openDisputeCount} openDisputes={openDisputes} />
             <div
               className="flex size-9 items-center justify-center rounded-full bg-indigo-soft text-xs font-semibold text-indigo"
               title={`${CURRENT_OPERATOR.name} · ${CURRENT_OPERATOR.role}`}
