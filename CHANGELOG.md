@@ -4,6 +4,7 @@ All notable changes to Ledgerly, newest first. Each entry cites its pull request
 
 ## Unreleased
 
+- 2026-07-06 · Add the dispute detail page and the v1 suggested-credit route, client, and panel. (PR-007)
 - 2026-06-29 · Add shared status filter pills to the Invoices and Disputes lists, and the open-dispute notice bell. (PR-006)
 - 2026-06-22 · Add the invoices list with search, the invoice detail page, and Settings. (PR-005)
 - 2026-06-15 · Add the Collections Command Center PRD, the ownership map, and the contributing guide. (PR-004)
