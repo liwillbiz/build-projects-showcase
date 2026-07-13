@@ -1,4 +1,14 @@
 import { prisma } from "@/lib/prisma";
+import {
+  DASHBOARD_WINDOWS,
+  catalogMrrCents,
+  collectedCents,
+  disputeBreakdown,
+  disputeCentsAt,
+  openCentsAt,
+  percentChange,
+  revenueSeries,
+} from "@/lib/dashboard";
 import type { DisputeStatus, InvoiceStatus } from "@/lib/status";
 
 const invoiceInclude = {
@@ -15,6 +25,54 @@ const disputeInclude = {
     },
   },
 } as const;
+
+export async function getDashboard() {
+  const [invoices, disputes, customers] = await Promise.all([
+    prisma.invoice.findMany({ include: invoiceInclude, orderBy: { issuedOn: "desc" } }),
+    prisma.dispute.findMany({ include: disputeInclude, orderBy: { openedOn: "desc" } }),
+    prisma.customer.findMany(),
+  ]);
+
+  const { currentStart, currentEnd, priorStart, priorEnd } = DASHBOARD_WINDOWS;
+  const collectedCurrent = collectedCents(invoices, currentStart, currentEnd);
+  const collectedPrior = collectedCents(invoices, priorStart, priorEnd);
+  const openCurrent = openCentsAt(invoices, currentEnd);
+  const openPrior = openCentsAt(invoices, priorEnd);
+  const disputeCurrent = disputeCentsAt(disputes, currentEnd);
+  const disputePrior = disputeCentsAt(disputes, priorEnd);
+  const openNow = invoices.filter((invoice) => invoice.status === "OPEN" || invoice.status === "OVERDUE");
+  const needsReview = disputes.filter((dispute) => dispute.status === "NEEDS_REVIEW");
+  const openDisputes = disputes.filter(
+    (dispute) => dispute.status === "OPEN" || dispute.status === "NEEDS_REVIEW",
+  );
+
+  return {
+    invoices,
+    disputes,
+    series: revenueSeries(invoices, currentStart, currentEnd),
+    breakdown: disputeBreakdown(disputes),
+    kpis: {
+      mrrCents: catalogMrrCents(customers),
+      accountCount: customers.length,
+      openCount: openNow.length,
+      openCents: openCurrent,
+      openChange: percentChange(openCurrent, openPrior),
+      collectedAugustCents: collectedCurrent,
+      collectedAugustCount: invoices.filter(
+        (invoice) =>
+          invoice.status === "PAID" &&
+          invoice.paidOn &&
+          invoice.paidOn >= currentStart &&
+          invoice.paidOn <= currentEnd,
+      ).length,
+      collectedChange: percentChange(collectedCurrent, collectedPrior),
+      disputeCents: disputeCurrent,
+      disputeChange: percentChange(disputeCurrent, disputePrior),
+      reviewCount: needsReview.length,
+      openDisputeCount: openDisputes.length,
+    },
+  };
+}
 
 export async function getInvoices(filters?: { status?: string; q?: string }) {
   const invoices = await prisma.invoice.findMany({
