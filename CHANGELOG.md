@@ -4,6 +4,7 @@ All notable changes to Ledgerly, newest first. Each entry cites its pull request
 
 ## Unreleased
 
+- 2026-07-20 · Add the Collections overdue queue and the Nudge reminder endpoint. (PR-009)
 - 2026-07-13 · Add the dashboard: KPI cards, the 30-day revenue chart, and the dispute donut. (PR-008)
 - 2026-07-06 · Add the dispute detail page and the v1 suggested-credit route, client, and panel. (PR-007)
 - 2026-06-29 · Add shared status filter pills to the Invoices and Disputes lists, and the open-dispute notice bell. (PR-006)

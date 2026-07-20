@@ -43,4 +43,5 @@ Do not loosen or skip a test to make the suite green.
 | --- | --- |
 | `.cursor/skills/start-ledgerly/` | Start the app, seeding only when needed |
 | `.cursor/skills/add-dashboard-widget/` | Add an on-brand KPI card or panel |
+| `.cursor/skills/draft-collection-email/` | Draft a dunning or dispute email from seed data |
 | `.cursor/skills/write-prisma-query/` | Invoice, dispute, and customer queries against the seed |
