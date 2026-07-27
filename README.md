@@ -16,8 +16,11 @@ npm run dev     # http://localhost:43173
 
 ```bash
 npm test           # unit and route tests
+npm run test:a11y  # WCAG contrast and label checks
 npm run lint
 ```
+
+`npm run test:a11y` fails on contrast until the token update lands. It is tracked as open work.
 
 ## Stack
 
@@ -30,7 +33,7 @@ Next.js (App Router), React, Tailwind CSS, Prisma on SQLite (`prisma/dev.db`, cr
 | `lib/` | Catalog, money, dates, data access, dispute credit, dashboard math |
 | `prisma/` | Schema and the deterministic seed book |
 | `prds/` | Product requirements |
-| `tests/` | Vitest suites |
+| `tests/` | Vitest suites; `tests/a11y` runs separately |
 
 The book date is fixed at 23 Aug 2026 (`lib/clock.ts`) so totals, aging, and screenshots stay stable.
 

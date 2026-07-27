@@ -4,7 +4,7 @@ Ledgerly is built by a small product team. Every change follows the same path.
 
 1. Branch from `main` as `<your-name>/<topic>`.
 2. Keep the change to one area. The owners for each area are in `.github/CODEOWNERS`.
-3. Run `npm test` and `npm run lint`.
+3. Run `npm test` and `npm run lint`. Run `npm run test:a11y` when you touch `app/globals.css` or `components/ui/`.
 4. Open a pull request. Describe what changed and why, how you tested it, and what it affects for other owners.
 5. Merge after an owner of each touched area has reviewed it.
 
