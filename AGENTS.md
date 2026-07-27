@@ -27,6 +27,7 @@ The SQLite file is `prisma/dev.db` (gitignored); the URL is hardcoded in `prisma
 ## Tests
 
 - `npm test` runs unit and route tests.
+- `npm run test:a11y` runs WCAG contrast and label checks separately. It fails on contrast until the token update lands.
 
 Do not loosen or skip a test to make the suite green.
 
