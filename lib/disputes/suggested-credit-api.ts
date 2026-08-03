@@ -1,7 +1,7 @@
 export type SuggestedCreditResponse = {
   disputeId: string;
   suggestedCreditCents: number;
-  apiVersion: "v1";
+  apiVersion: "v1" | "v2";
 };
 
 export type SuggestedCreditFetcher = (

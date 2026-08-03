@@ -272,8 +272,8 @@ const INVOICES = [
 
 const DISPUTES = [
   {
-    // The $400 claim is valid input for testing the catalog cap. The v1
-    // suggested-credit API returns this claim uncapped.
+    // The $400 claim is valid input for testing the catalog cap. The deprecated
+    // v1 suggested-credit API returns this claim uncapped.
     id: "dsp_1043",
     invoiceId: "inv_1043",
     status: "NEEDS_REVIEW",
