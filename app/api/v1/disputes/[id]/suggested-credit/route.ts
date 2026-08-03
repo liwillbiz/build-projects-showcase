@@ -11,9 +11,17 @@ export async function GET(
     return NextResponse.json({ error: "Dispute not found" }, { status: 404 });
   }
 
-  return NextResponse.json({
-    disputeId: dispute.id,
-    suggestedCreditCents: dispute.disputedAmountCents,
-    apiVersion: "v1",
-  });
+  return NextResponse.json(
+    {
+      disputeId: dispute.id,
+      suggestedCreditCents: dispute.disputedAmountCents,
+      apiVersion: "v1",
+    },
+    {
+      headers: {
+        Deprecation: "true",
+        Link: `</api/v2/disputes/${encodeURIComponent(id)}/suggested-credit>; rel="successor-version"`,
+      },
+    },
+  );
 }
