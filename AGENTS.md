@@ -26,7 +26,7 @@ The SQLite file is `prisma/dev.db` (gitignored); the URL is hardcoded in `prisma
 
 ## Tests
 
-- `npm test` runs unit and route tests.
+- `npm test` runs unit and route tests. `tests/suggested-credit-api.test.ts` fails until the suggested-credit client moves to v2.
 - `npm run test:a11y` runs WCAG contrast and label checks separately. It fails on contrast until the token update lands.
 
 Do not loosen or skip a test to make the suite green.
@@ -42,6 +42,8 @@ Do not loosen or skip a test to make the suite green.
 
 | Path | Role |
 | --- | --- |
+| `.cursor/agents/ledgerly-reviewer.md` | Read-only review after code changes. Confirms the work runs. |
+| `.cursor/agents/change-reviewer.md` | Diff inspection with high, warning, and suggestion findings. |
 | `.cursor/skills/start-ledgerly/` | Start the app, seeding only when needed |
 | `.cursor/skills/add-dashboard-widget/` | Add an on-brand KPI card or panel |
 | `.cursor/skills/draft-collection-email/` | Draft a dunning or dispute email from seed data |

@@ -20,7 +20,7 @@ npm run test:a11y  # WCAG contrast and label checks
 npm run lint
 ```
 
-`npm run test:a11y` fails on contrast until the token update lands. It is tracked as open work.
+`tests/suggested-credit-api.test.ts` fails until the suggested-credit client moves from the v1 to the v2 API. `npm run test:a11y` fails on contrast until the token update lands. Both are tracked as open work.
 
 ## Stack
 

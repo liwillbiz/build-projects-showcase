@@ -4,6 +4,7 @@ All notable changes to Ledgerly, newest first. Each entry cites its pull request
 
 ## Unreleased
 
+- 2026-08-05 · Add the suggested-credit client contract test, which expects v2, and the reviewer agents. (PR-012)
 - 2026-08-03 · Add the v2 suggested-credit route, capped at the catalog plan price, with route tests. (PR-011)
 - 2026-07-27 · Add `npm run test:a11y`: WCAG 4.5:1 contrast checks for token pairs and form-label checks. (PR-010)
 - 2026-07-20 · Add the Collections overdue queue and the Nudge reminder endpoint. (PR-009)
