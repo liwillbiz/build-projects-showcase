@@ -5,6 +5,8 @@ import { SuggestedCredit } from "@/components/disputes/suggested-credit";
 import { DisputeStatusBadge, InvoiceStatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { getDispute } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 import { formatUsd } from "@/lib/money";
@@ -68,11 +70,19 @@ export default async function DisputeDetailPage({ params }: { params: Promise<{ 
         </Card>
       </div>
 
-      <Card>
+      {/*
+        TODO: resolution ships as one change across three files:
+          1. lib/disputes/resolve.ts
+          2. app/api/disputes/[id]/resolve/route.ts
+          3. this panel — enable Accept / Decline and persist a reviewer note
+      */}
+      <Card className="border-dashed">
         <CardHeader>
-          <CardTitle>Suggested credit</CardTitle>
+          <CardTitle>Resolution</CardTitle>
           <CardDescription>
-            Credits are capped at the {planLabel(dispute.invoice.plan)} plan price of {formatUsd(catalogPrice)}.
+            This panel is unfinished. Accept and Decline should call{" "}
+            <span className="font-mono text-foreground">POST /api/disputes/{dispute.id}/resolve</span>{" "}
+            once the helper exists. Do not invent a credit above {formatUsd(catalogPrice)}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -81,6 +91,21 @@ export default async function DisputeDetailPage({ params }: { params: Promise<{ 
             catalogPriceCents={catalogPrice}
             planName={planLabel(dispute.invoice.plan)}
           />
+
+          <Label htmlFor="reviewer-note">Reviewer note</Label>
+          <Textarea
+            id="reviewer-note"
+            placeholder="Reviewer note (saved when resolution ships)"
+            defaultValue={dispute.reviewerNote ?? ""}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" disabled title="Not available yet">
+              Accept credit
+            </Button>
+            <Button type="button" variant="outline" disabled title="Not available yet">
+              Decline
+            </Button>
+          </div>
           <p className="text-xs text-muted-foreground">
             Recorded when this dispute was opened: {formatUsd(dispute.suggestedCreditCents)}.
           </p>
