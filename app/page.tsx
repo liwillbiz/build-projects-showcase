@@ -7,6 +7,7 @@ import { KpiCard } from "@/components/kpi-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getDashboard } from "@/lib/data";
 import { formatUsd } from "@/lib/money";
+import { catalogSummary } from "@/lib/plans";
 
 export const metadata = {
   title: "Dashboard",
@@ -38,7 +39,7 @@ export default async function DashboardPage() {
         <KpiCard
           label="Monthly Recurring Revenue"
           value={formatUsd(kpis.mrrCents)}
-          hint={`${kpis.accountCount} seeded plans · $49 / $99 / $249`}
+          hint={`${kpis.accountCount} seeded plans · ${catalogSummary()}`}
           icon={TrendingUp}
           tone="indigo"
         />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLAN_PRICE_CENTS, planLabel, planPriceCents } from "@/lib/plans";
+import { PLAN_PRICE_CENTS, catalogSummary, planLabel, planPriceCents } from "@/lib/plans";
 
 describe("plan catalog", () => {
   it("exposes only the three catalog prices", () => {
@@ -17,5 +17,9 @@ describe("plan catalog", () => {
 
   it("refuses unknown plans instead of inventing a price", () => {
     expect(() => planPriceCents("ENTERPRISE")).toThrow(/Unknown plan/);
+  });
+
+  it("builds price copy from the catalog", () => {
+    expect(catalogSummary()).toBe("Starter $49, Growth $99, Scale $249");
   });
 });
