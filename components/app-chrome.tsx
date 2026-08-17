@@ -18,6 +18,7 @@ import {
 import { NoticeBell, type OpenDisputeNotice } from "@/components/notice-bell";
 import { Wordmark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { catalogSummary } from "@/lib/plans";
 import { CURRENT_OPERATOR } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -128,7 +129,7 @@ export function AppChrome({
               <div>
                 <p className="text-sm font-semibold text-foreground">Collections queue</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Overdue invoices and dunning notes sit in the collections queue. Catalog stays $49 / $99 / $249.
+                  Overdue invoices and dunning notes sit in the collections queue. Catalog: {catalogSummary()}.
                 </p>
                 <Link
                   href="/collections"

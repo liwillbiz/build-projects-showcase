@@ -8,7 +8,7 @@ import { DEMO_AS_OF } from "@/lib/clock";
 import { getInvoices } from "@/lib/data";
 import { daysBetween, formatDate } from "@/lib/dates";
 import { formatUsd } from "@/lib/money";
-import { isPlanId, planLabel } from "@/lib/plans";
+import { catalogSummary, isPlanId, planLabel } from "@/lib/plans";
 
 export const metadata = {
   title: "Collections",
@@ -26,7 +26,7 @@ export default async function CollectionsPage() {
       <PageHeader
         eyebrow="Dunning"
         title="Collections"
-        description="Overdue folios as of the 23 Aug 2026 book date. Amounts stay on the catalog — Starter $49, Growth $99, Scale $249."
+        description={`Overdue folios as of the 23 Aug 2026 book date. Amounts stay on the catalog — ${catalogSummary()}.`}
       />
 
       {overdue.length === 0 ? (

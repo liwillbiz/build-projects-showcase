@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { SearchField } from "@/components/search-field";
 import { Card, CardContent } from "@/components/ui/card";
 import { getInvoices } from "@/lib/data";
+import { catalogSummary } from "@/lib/plans";
 
 export const metadata = {
   title: "Invoices",
@@ -34,7 +35,7 @@ export default async function InvoicesPage({
       <PageHeader
         eyebrow="Receivables"
         title="Invoices"
-        description="Seeded folios only. Amounts are Starter $49, Growth $99, or Scale $249 — never a custom figure."
+        description={`Seeded folios only. Amounts are catalog prices (${catalogSummary()}), never a custom figure.`}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
