@@ -11,7 +11,7 @@ Ledgerly is built by a small product team. Every change follows the same path.
 ## Product rules
 
 - Prices come only from `lib/plans.ts`: Starter $49, Growth $99, Scale $249.
-- Customer names come only from `prisma/seed.ts`. Emails use `.example`.
+- Customer names come only from `prisma/seed.ts` and `prisma/extra-accounts.ts`. Emails use `.example`.
 - Format money with `formatUsd` from `lib/money.ts`. Store cents.
 
 ## Security reports

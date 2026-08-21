@@ -4,6 +4,7 @@ All notable changes to Ledgerly, newest first. Each entry cites its pull request
 
 ## Unreleased
 
+- 2026-08-21 · Add fourteen extra seed accounts so lists and Collections have realistic volume. (PR-015)
 - 2026-08-17 · Read every price quoted in UI copy from the plan catalog instead of literals. (PR-014)
 - 2026-08-10 · Add the dispute resolution scaffold: helper stub, a resolve route that returns 501, and a disabled panel. (PR-013)
 - 2026-08-05 · Add the suggested-credit client contract test, which expects v2, and the reviewer agents. (PR-012)

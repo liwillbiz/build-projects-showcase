@@ -19,7 +19,7 @@ Do not invent $79, $199, usage overage, ARR, or "enterprise" pricing. Read amoun
 
 ## Never use real companies or PII
 
-Customers come from the seed only: the ten Fieldnote book accounts in `prisma/seed.ts`. Emails use `.example`. The signed-in operator is Avery Quinn (`lib/session.ts`). Do not add a real customer, a real company, or a real person.
+Customers come from the seed only: the ten Fieldnote book accounts in `prisma/seed.ts` plus the fourteen extra accounts in `prisma/extra-accounts.ts`. Emails use `.example`. The signed-in operator is Avery Quinn (`lib/session.ts`). Do not add a real customer, a real company, or a real person.
 
 ## Data and dates
 

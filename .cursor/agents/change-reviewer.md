@@ -19,7 +19,7 @@ When invoked, review the diff that was named. If none was named, review the curr
 
 **High.** Closer inspection before the change is trusted.
 
-- Authentication, payments, personal data, permissions, or secrets. An email whose domain is not `.example`. Live credentials of any kind. A `.env` file, token, or private key. A real person or a customer that is not in `prisma/seed.ts`.
+- Authentication, payments, personal data, permissions, or secrets. An email whose domain is not `.example`. Live credentials of any kind. A `.env` file, token, or private key. A real person or a customer that is not in `prisma/seed.ts` or `prisma/extra-accounts.ts`.
 - Difficult rollback: a `prisma/schema.prisma` change, a migration, a row or column delete, `deleteMany`, or a public API response change that existing callers depend on. Say what would have to be undone.
 - A test edited so the suite passes: a test that skips, deletes, or loosens an assertion, or changes an expected value so a red suite goes green. Editing `tests/suggested-credit-api.test.ts` is high unless the change is the v2 client migration and the test still expects v2.
 

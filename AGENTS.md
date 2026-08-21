@@ -34,7 +34,7 @@ Do not loosen or skip a test to make the suite green.
 ## Product constraints
 
 - Prices only from `lib/plans.ts`. Format money with `formatUsd`; store cents.
-- Customer names only from `prisma/seed.ts`. Emails use `.example`.
+- Customer names only from `prisma/seed.ts` and `prisma/extra-accounts.ts`. Emails use `.example`.
 - Age anything against `DEMO_AS_OF` in `lib/clock.ts`, never `Date.now()`.
 - Comments in code must not cite Slack, GitHub, or issue-tracker URLs.
 
