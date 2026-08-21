@@ -4,11 +4,17 @@ export type SuggestedCreditResponse = {
   apiVersion: "v1" | "v2";
 };
 
+/** v2 caps the credit at the catalog plan price. */
+export type SuggestedCreditV2Response = SuggestedCreditResponse & { apiVersion: "v2" };
+
 export type SuggestedCreditFetcher = (
   input: RequestInfo | URL,
   init?: RequestInit,
 ) => Promise<Response>;
 
+/**
+ * @deprecated v1 returns the disputed amount uncapped. Move to "v2".
+ */
 export const SUGGESTED_CREDIT_API_VERSION = "v1";
 
 export function suggestedCreditPath(disputeId: string): string {
