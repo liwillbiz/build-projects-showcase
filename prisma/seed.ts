@@ -3,8 +3,23 @@ import { PrismaClient } from "@prisma/client";
 import { demoDay } from "../lib/clock";
 import { suggestDisputeCredit } from "../lib/dispute-credit";
 import { planPriceCents } from "../lib/plans";
+import { EXTRA_ACCOUNTS } from "./extra-accounts";
 
 const prisma = new PrismaClient();
+
+/** Invoice shape for the extra book accounts: issued Aug 1, due Aug 31 — OPEN
+ * on the book date — except three exception states that give the collections
+ * views something to work with without changing the original accounts. */
+function extraInvoiceState(index: number) {
+  if (index === 2 || index === 8) {
+    // Alder BioSystems, Blue Harbor Bank — overdue from the July cycle.
+    return { status: "OVERDUE", issuedOn: "2026-07-05", dueOn: "2026-08-04" };
+  }
+  if (index % 3 === 0) {
+    return { status: "PAID", issuedOn: "2026-07-20", dueOn: "2026-08-19", paidOn: "2026-08-17" };
+  }
+  return { status: "OPEN", issuedOn: "2026-08-01", dueOn: "2026-08-31" };
+}
 
 type SeedCustomer = {
   id: string;
@@ -403,13 +418,58 @@ async function main() {
     });
   }
 
+  // Extra book accounts — one customer + one invoice each.
+  for (const [index, account] of EXTRA_ACCOUNTS.entries()) {
+    await prisma.customer.create({
+      data: {
+        id: account.customerId,
+        workspaceId: "ws_fieldnote",
+        name: account.name,
+        contactName: account.contactName,
+        email: account.email,
+        plan: account.plan,
+        createdAt: demoDay("2026-02-02"),
+      },
+    });
+    const state = extraInvoiceState(index);
+    const totalCents = planPriceCents(account.plan);
+    await prisma.invoice.create({
+      data: {
+        id: account.invoiceId,
+        number: account.invoiceNumber,
+        workspaceId: "ws_fieldnote",
+        customerId: account.customerId,
+        plan: account.plan,
+        status: state.status,
+        issuedOn: demoDay(state.issuedOn),
+        dueOn: demoDay(state.dueOn),
+        paidOn: "paidOn" in state && state.paidOn ? demoDay(state.paidOn) : null,
+        subtotalCents: totalCents,
+        taxCents: 0,
+        totalCents,
+        memo: `${account.plan.charAt(0)}${account.plan.slice(1).toLowerCase()} plan — August cycle for ${account.name}.`,
+        lines: {
+          create: [
+            {
+              id: `line_${account.invoiceId}`,
+              description: `${account.plan.charAt(0)}${account.plan.slice(1).toLowerCase()} plan · monthly`,
+              quantity: 1,
+              unitPriceCents: totalCents,
+              amountCents: totalCents,
+            },
+          ],
+        },
+      },
+    });
+  }
+
   const [customers, invoices, disputes] = await Promise.all([
     prisma.customer.count(),
     prisma.invoice.count(),
     prisma.dispute.count(),
   ]);
   console.log(
-    `Seeded Fieldnote Workspace · ${customers} customers · ${invoices} invoices · ${disputes} disputes`,
+    `Seeded Fieldnote Workspace · ${customers} customers (${EXTRA_ACCOUNTS.length} extra book accounts) · ${invoices} invoices · ${disputes} disputes`,
   );
 }
 
