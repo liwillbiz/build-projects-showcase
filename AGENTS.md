@@ -12,6 +12,22 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Fictional billing ops app for Fieldnote Workspace. Operator Avery Quinn. No auth. No real companies.
 
+## Grok Build Projects
+
+This repo seeds a Grok Build Project with a five-person team's shared history. In a Project:
+
+> Read `docs/ledgerly/.seed.json` in the Project store. If it is missing, run `seed-project`. If it exists, skip seeding and run `claim-persona` for this member if they have not claimed one. For questions about the team's work, use `ask-the-team`.
+
+| Persona | Role | Label |
+| --- | --- | --- |
+| Maya Chen | Product manager | `persona:pm` |
+| Noor Haddad | Designer | `persona:design` |
+| Sam Okafor | Frontend | `persona:frontend` |
+| Diego Ramos | Backend | `persona:backend` |
+| Lena Park | QA | `persona:qa` |
+
+The seed lives in `showcase/` (`node showcase/check.mjs` validates it). Product work follows the rest of this file.
+
 Catalog prices are fixed: Starter **$49**, Growth **$99**, Scale **$249** (`lib/plans.ts`). Never invent a fourth price, live ARR, or a real customer name.
 
 ## Install, seed, run
@@ -48,3 +64,6 @@ Do not loosen or skip a test to make the suite green.
 | `.cursor/skills/add-dashboard-widget/` | Add an on-brand KPI card or panel |
 | `.cursor/skills/draft-collection-email/` | Draft a dunning or dispute email from seed data |
 | `.cursor/skills/write-prisma-query/` | Invoice, dispute, and customer queries against the seed |
+| `.cursor/skills/seed-project/` | Seed the Project store and tracker from `showcase/`, once |
+| `.cursor/skills/claim-persona/` | Take, switch, or release a persona |
+| `.cursor/skills/ask-the-team/` | Answer from shared history, or route to the owner's coordinator |

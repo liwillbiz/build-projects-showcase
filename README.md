@@ -45,6 +45,63 @@ The book date is fixed at 23 Aug 2026 (`lib/clock.ts`) so totals, aging, and scr
 | Missing Prisma client | Run `npx prisma generate`, then `npx prisma db seed`. |
 | Port 43173 already in use | Stop the previous development server. |
 
+## Use it as a Grok Build Project
+
+Ledgerly doubles as a showcase for Grok Build Projects. A five-person team built it from June to August 2026, and everything they left behind is real: one commit per pull request on `main`, two unmerged branches, a page per PR, tracked tasks with worked notes, and each person's decisions and notes.
+
+1. Create a Project with this repo.
+2. The first coordinator to read `AGENTS.md` seeds the Project once (`seed-project`): docs go to `docs/ledgerly/` and `docs/team/` in the Project store, and 18 tasks go to the tracker.
+3. Invite two to four people. Each says who they are ("I'm Noor") to take a persona (`claim-persona`).
+4. Play a scenario from `docs/ledgerly/start-here.md`, and ask the questions in `docs/team/demo-questions.md`.
+
+No Linear, plugins, MCP servers, or extra environment setup.
+
+| Persona | Role | Leads scenario |
+| --- | --- | --- |
+| Maya Chen | Product manager | A. Catalog price change |
+| Noor Haddad | Designer | D. Contrast tokens |
+| Sam Okafor | Frontend | C. Shared FilterPills |
+| Diego Ramos | Backend | B. Suggested credit v1 to v2 |
+| Lena Park | QA | Checks every scenario |
+
+### How a question gets answered
+
+`ask-the-team` answers from shared history when it can, and otherwise asks the owner's coordinator.
+
+```mermaid
+sequenceDiagram
+  participant M as Member (asker)
+  participant C1 as Asker's coordinator
+  participant L as Library + tracker
+  participant C2 as Owner's coordinator
+  M->>C1: Question
+  C1->>L: Search docs, tasks, PR pages, decisions.md
+  alt Shared history answers it
+    C1-->>M: Answer + citations
+  else Owner-specific
+    C1->>L: Log thread in owner's open-threads.md
+    C1->>C2: Direct message
+    C2->>L: Read own notes.md, write answer to thread
+    C2-->>C1: Reply
+    C1-->>M: Answer, attributed to owner
+  end
+  Note over C1,L: No reply or no channel: a tracked "question" task owned by the claimed member
+```
+
+### What's in `showcase/`
+
+| Path | Seeds |
+| --- | --- |
+| `showcase/library/` | `docs/ledgerly/`: overview, architecture, data model, scenarios A–D, ADRs, runbook, PR pages |
+| `showcase/team/` | `docs/team/`: roster, ownership, how we work, questions to try, one folder per persona |
+| `showcase/tasks.yaml` | Tracker tasks and labels |
+| `showcase/media/` | `media/ledgerly/`: screenshots |
+| `showcase/check.mjs` | Validates the seed against this clone's history: `node showcase/check.mjs` |
+
+## Credits
+
+Ledgerly began as a copy of the xai-org/customer-education-workshops workshop app.
+
 ## License
 
 Apache License, Version 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
