@@ -55,6 +55,17 @@ sequenceDiagram
 | `showcase/media/` | `media/ledgerly/`: screenshots |
 | `showcase/check.mjs` | Validates the seed against this clone's history: `node showcase/check.mjs` |
 
+## Demo scenarios
+
+Four scenarios are seeded from `showcase/library/scenarios/`; the questions come from `showcase/team/demo-questions.md`. Lena touches every one.
+
+| Scenario | What happens | Personas | From history | Routed to a teammate |
+| --- | --- | --- | --- | --- |
+| A. Catalog price change | Moving a plan price, such as Scale, ripples from `lib/plans.ts` into the credit cap, seed credits, dashboard MRR, price copy, and `tests/plans.test.ts`. | Maya (leads), Diego, Sam, Lena | "What breaks if we change the Scale price?" | Maya: "Can we move Scale to $299 this quarter?" |
+| B. Suggested credit v1 to v2 | The suggested-credit client still selects v1, so `dsp_1043` shows $400 against a stored credit of $249 and the v2 contract test is red. | Diego (leads), Sam, Lena | "Why does dsp_1043 show $400 when the stored credit is $249?" | Diego: "Can we delete the v1 suggested-credit route now?" Lena: "Is the red contract test blocking the release?" |
+| C. Shared FilterPills | Overdue and Needs review show every row: `FilterPills` writes `?state=` while pages and APIs read `?status=`, and no test covers list filtering. | Sam (leads), Diego, Lena | "Which commit broke the Overdue filter, and why wasn't it caught?" | Sam: "Should the filter fix change FilterPills or the pages and APIs?" |
+| D. Contrast tokens | `npm run test:a11y` reports seven failing contrast pairs. The token fix is on a branch, and the dispute donut's literal hex colors would be left behind. | Noor (leads), Sam, Lena | "Which color pairs fail contrast, and by how much?" | Noor: "Can we merge Noor's contrast-token branch now?" |
+
 ## Run it
 
 Requires Node.js 20 or later. No database server, Docker, or `.env` file is needed.
