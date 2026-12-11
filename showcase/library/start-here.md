@@ -23,6 +23,8 @@ Tell your coordinator who you are, for example "I'm Noor". Or ask "who's on the 
 
 Your persona's open tasks are assigned to you, and any questions waiting for that persona are shown.
 
+Every seeded task is complete when you open it: the description has the outcome, evidence, verification, worked notes, follow-ups, and a short dated Activity log; the external note is a one-line status; and one link opens the primary page in `docs/ledgerly/`. Other pages the description cites are plain store paths. The `seed_id` lives only in the task's internal notes.
+
 ## 2. Pick a scenario
 
 Each scenario is a change in one area that affects other people's areas.

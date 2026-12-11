@@ -4,7 +4,7 @@ Billing and collections operations for Fieldnote Workspace: invoices, an overdue
 
 ## Use it as a Grok Build Project
 
-Ledgerly doubles as a showcase for Grok Build Projects. A five-person team built it from June to August 2026, and everything they left behind is real: one commit per pull request on `main`, two unmerged branches, a page per PR, tracked tasks with worked notes, and each person's decisions and notes.
+Ledgerly doubles as a showcase for Grok Build Projects. A five-person team built it from June to August 2026, and everything they left behind is real: one commit per pull request on `main`, two unmerged branches, a page per PR, tracked tasks with worked descriptions and activity logs, and each person's decisions and notes.
 
 1. Create a Project with this repo.
 2. The first coordinator to read `AGENTS.md` seeds the Project once (`seed-project`): docs go to `docs/ledgerly/` and `docs/team/` in the Project store, and 18 tasks go to the tracker.
@@ -51,7 +51,7 @@ sequenceDiagram
 | --- | --- |
 | `showcase/library/` | `docs/ledgerly/`: overview, architecture, data model, scenarios A–D, ADRs, runbook, PR pages |
 | `showcase/team/` | `docs/team/`: roster, ownership, how we work, questions to try, one folder per persona |
-| `showcase/tasks.yaml` | Tracker tasks and labels |
+| `showcase/tasks.yaml` | Tracker tasks and labels. Each task sets `title`, `status`, `labels`, `description`, `external_notes`, `doc` (one primary Library page), and `activity` (a short dated log); `seed_id` goes only to the tracker's internal notes |
 | `showcase/media/` | `media/ledgerly/`: screenshots |
 | `showcase/check.mjs` | Validates the seed against this clone's history: `node showcase/check.mjs` |
 

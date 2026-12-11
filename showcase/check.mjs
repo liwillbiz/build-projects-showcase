@@ -49,20 +49,87 @@ for (const file of docs) {
 
 const tasks = readFileSync(path.join(showcase, "tasks.yaml"), "utf8");
 const declared = [...tasks.matchAll(/^  - (\S+)$/gm)].map((m) => m[1]);
-const taskIds = [...tasks.matchAll(/^  - seed_id: (\S+)$/gm)].map((m) => m[1]);
+
+// tasks.yaml has a fixed layout: "    key: value" or "    key: |" followed by lines indented six spaces.
+function parseTasks(text) {
+  const out = [];
+  let task = null;
+  let block = null;
+  for (const line of text.split("\n")) {
+    const start = line.match(/^  - seed_id: (\S+)$/);
+    if (start) {
+      task = { seed_id: start[1] };
+      out.push(task);
+      block = null;
+      continue;
+    }
+    if (!task) continue;
+    const field = line.match(/^    ([a-z_]+): ?(.*)$/);
+    if (field) {
+      const [, key, value] = field;
+      block = value === "|" ? key : null;
+      task[key] = block ? "" : value.trim().replace(/^"(.*)"$/, "$1");
+    } else if (block && /^      /.test(line)) {
+      task[block] += `${line.slice(6)}\n`;
+    } else if (block && line.trim() === "") {
+      task[block] += "\n";
+    } else if (!/^\s*$/.test(line)) {
+      block = null;
+    }
+  }
+  return out;
+}
+
+const parsed = parseTasks(tasks);
+const taskIds = parsed.map((t) => t.seed_id);
 if (new Set(taskIds).size !== taskIds.length) fail("tasks.yaml: duplicate seed_id");
-for (const [, list] of tasks.matchAll(/^    labels: \[(.*)\]$/gm)) {
-  for (const label of list.split(",").map((s) => s.trim())) {
+if (!/^seed_version: 2$/m.test(tasks)) fail("tasks.yaml: seed_version must be 2");
+
+const STATUSES = ["queued", "in-progress", "for-review", "done"];
+const PERSONAS = ["Maya", "Noor", "Sam", "Diego", "Lena"];
+const docRoots = { "docs/ledgerly/": "library", "docs/team/": "team" };
+const storeFile = (ref) => {
+  const root = Object.keys(docRoots).find((r) => ref.startsWith(r));
+  return root ? path.join(showcase, docRoots[root], ref.slice(root.length)) : null;
+};
+
+for (const t of parsed) {
+  const id = t.seed_id;
+  for (const key of ["title", "status", "labels", "description", "external_notes", "doc", "activity"]) {
+    if (!t[key]?.trim()) fail(`tasks.yaml ${id}: missing ${key}`);
+  }
+  if (t.status && !STATUSES.includes(t.status)) fail(`tasks.yaml ${id}: unknown status ${t.status}`);
+  if (/seed_id/.test(t.description ?? "")) fail(`tasks.yaml ${id}: description must not contain seed_id`);
+  if (/\n/.test((t.external_notes ?? "").trim())) fail(`tasks.yaml ${id}: external_notes must be one line`);
+  if (t.doc) {
+    const file = storeFile(t.doc);
+    if (!file || !t.doc.endsWith(".md") || !existsSync(file)) {
+      fail(`tasks.yaml ${id}: doc ${t.doc} is not a page under showcase/library or showcase/team`);
+    }
+  }
+  const entries = (t.activity ?? "").split("\n").filter((l) => l.trim());
+  if (entries.length < 2 || entries.length > 4) fail(`tasks.yaml ${id}: activity needs 2 to 4 entries, found ${entries.length}`);
+  for (const entry of entries) {
+    const m = entry.match(/^(\d{4}-\d{2}-\d{2}) (\w+): \S/);
+    if (!m || !PERSONAS.includes(m[2])) fail(`tasks.yaml ${id}: activity entry should be "YYYY-MM-DD Persona: text": ${entry}`);
+  }
+}
+for (const t of parsed) {
+  for (const label of (t.labels ?? "").replace(/^\[|\]$/g, "").split(",").map((s) => s.trim()).filter(Boolean)) {
     if (!declared.includes(label)) fail(`tasks.yaml: label ${label} is not declared`);
   }
 }
 for (const label of declared.filter((l) => l.startsWith("persona:"))) {
-  if (!tasks.includes(label + ",") && !tasks.includes(label + "]")) fail(`tasks.yaml: no task for ${label}`);
+  if (!parsed.some((t) => (t.labels ?? "").includes(label))) fail(`tasks.yaml: no task for ${label}`);
 }
-for (const [, ref] of tasks.matchAll(/docs\/ledgerly\/(\S+?\.md)/g)) {
-  if (!existsSync(path.join(showcase, "library", ref))) fail(`tasks.yaml: missing doc docs/ledgerly/${ref}`);
+for (const [ref] of tasks.matchAll(/docs\/(?:ledgerly|team)\/[\w./-]+?\.md/g)) {
+  const file = storeFile(ref);
+  if (!file || !existsSync(file)) fail(`tasks.yaml: missing doc ${ref}`);
 }
 if (/\{(sha|test|a11y):/.test(tasks)) fail("tasks.yaml: unrendered token");
+
+const marker = readFileSync(path.join(showcase, "seed.json"), "utf8");
+if (JSON.parse(marker).seed_version !== 2) fail("seed.json: seed_version must be 2");
 
 const shallow = git("rev-parse", "--is-shallow-repository").trim() === "true";
 const prDir = path.join(showcase, "library", "prs");

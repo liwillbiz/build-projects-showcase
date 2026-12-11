@@ -13,7 +13,7 @@ Search, in order:
 
 1. `docs/ledgerly/` — scenarios, ADRs, the contrast audit, the runbook.
 2. `docs/ledgerly/prs/` — PR pages, with commit SHAs, diff excerpts, and review notes.
-3. The tracker — task notes (each starts with `seed_id:`).
+3. The tracker — task descriptions (with their Activity log), external notes, and the linked page. `internal_notes` hold only the `seed_id`.
 4. Every persona's `decisions.md`.
 5. The repo itself: `git log`, `git show <sha>`, the code.
 

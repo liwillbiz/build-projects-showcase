@@ -1,5 +1,16 @@
-# Tracked tasks seeded by seed-project. seed_id dedupes re-runs. Generated from the git history.
-seed_version: 1
+# Tracked tasks seeded by seed-project. Generated from the git history.
+#
+# Fields per task, and where seed-project puts them in the tracker:
+#   seed_id        -> internal_notes ("seed_id: <id>"), nothing else. Never in the description.
+#   title          -> title
+#   status         -> status (queued, in-progress, for-review, done)
+#   labels         -> labels
+#   description    -> description, followed by an "Activity" section built from activity
+#   external_notes -> external_notes (one-line status)
+#   doc            -> links (the one primary Library page, store-relative; the tracker takes one link)
+#   activity       -> one dated line per entry: "YYYY-MM-DD Persona: what happened"
+# Other pages cited in a description are plain store paths, not links.
+seed_version: 2
 labels:
   - persona:pm
   - persona:design
@@ -17,174 +28,310 @@ tasks:
     title: Catalog price impact analysis
     status: done
     labels: [persona:pm, scenario:A]
-    summary: Mapped everything a catalog price change moves.
-    notes: |
+    description: |
+      Mapped everything a catalog price change moves.
+
       Outcome: A price change in lib/plans.ts moves the credit cap, stored seed credits, dashboard MRR, the Settings catalog card, every piece of copy that quotes a price, and tests/plans.test.ts. Four copies typed the prices by hand instead of reading the catalog; that became PR-014.
-      Evidence: docs/ledgerly/scenarios/a-catalog-price-change.md (impact graph).
+      Evidence: docs/ledgerly/scenarios/a-catalog-price-change.md (impact graph). See also docs/ledgerly/prs/pr-014-catalog-price-copy.md.
       Verification: npx vitest run tests/plans.test.ts at 952f713: 4 passed.
       Worked notes: Traced every reader of PLAN_PRICE_CENTS and planPriceCents. The four literal copies were the Collections and Invoices descriptions, the sidebar callout, and the MRR card hint. Reviewed by Sam Okafor.
       Follow-ups: "Read price copy from the catalog" (Done), "Decide: change the Scale price?" (Queued).
+    external_notes: Done, impact graph in Scenario A
+    doc: docs/ledgerly/scenarios/a-catalog-price-change.md
+    activity: |
+      2026-06-15 Maya: PR-004 merged with the three-plan catalog decision (Starter $49, Growth $99, Scale $249)
+      2026-08-17 Maya: reviewed PR-014 from Sam; the four hand-typed price copies now read the catalog
+      2026-08-17 Maya: recorded "Price copy reads the catalog" in docs/team/maya/decisions.md
   - seed_id: lnd-a-collections-copy
     title: Read price copy from the catalog
     status: done
     labels: [persona:frontend, scenario:A]
-    summary: All UI copy that quotes prices reads catalogSummary() instead of literals.
-    notes: |
+    description: |
+      All UI copy that quotes prices reads catalogSummary() instead of literals.
+
       Outcome: The Collections and Invoices descriptions, the sidebar callout, and the MRR card hint quoted prices by hand. They now read catalogSummary() in lib/plans.ts, so a price change updates all four.
-      Evidence: PR-014, commit 952f713 (Sam Okafor, 2026-08-17; reviewed by Maya Chen): docs/ledgerly/prs/pr-014-catalog-price-copy.md.
-      Verification: npm test at 952f713: 1 failed, 14 passed.
-      Worked notes: Added catalogSummary() with a test rather than formatting in the page, so other copy can reuse it.
+      Evidence: PR-014, commit 952f713 (Sam Okafor, 2026-08-17; reviewed by Maya Chen): docs/ledgerly/prs/pr-014-catalog-price-copy.md. Impact analysis: docs/ledgerly/scenarios/a-catalog-price-change.md.
+      Verification: npm test at 952f713: 1 failed, 14 passed (the known suggested-credit contract test).
+      Worked notes: Added catalogSummary() with a test rather than formatting in the page, so other copy can reuse it. The only literal price left is a code comment in lib/dispute-credit.ts.
       Follow-ups: none.
+    external_notes: Done, merged as PR-014 (952f713)
+    doc: docs/ledgerly/prs/pr-014-catalog-price-copy.md
+    activity: |
+      2026-08-17 Sam: opened PR-014; Maya reviewed
+      2026-08-17 Sam: confirmed all four copies go through catalogSummary(); merged as 952f713
+      2026-08-17 Maya: agreed any copy that quotes prices reads the catalog (docs/team/maya/decisions.md)
   - seed_id: lnd-a-scale-decision
     title: "Decide: change the Scale price?"
     status: queued
     labels: [persona:pm, scenario:A]
-    summary: Sales asked whether Scale can move. Needs a PM decision before anyone edits lib/plans.ts.
-    notes: |
-      Context: docs/ledgerly/scenarios/a-catalog-price-change.md lists what would move.
-      Next: PM decides and records it in docs/team/maya/decisions.md.
+    description: |
+      Sales asked whether Scale can move. Needs a PM decision before anyone edits lib/plans.ts.
+
+      Context: docs/ledgerly/scenarios/a-catalog-price-change.md lists what would move. Price copy already reads the catalog (docs/ledgerly/prs/pr-014-catalog-price-copy.md), so the change itself is one file plus tests. The catalog today is Starter $49, Growth $99, Scale $249, with no fourth tier.
+      Next: PM decides and records it in docs/team/maya/decisions.md. If the price moves, tests/plans.test.ts, stored seed credits, and the credit cap are the places to recheck.
+    external_notes: Queued, waiting on a PM decision
+    doc: docs/ledgerly/scenarios/a-catalog-price-change.md
+    activity: |
+      2026-06-15 Maya: set the three-plan catalog in PR-004; no fourth tier
+      2026-08-17 Maya: price copy now reads the catalog (PR-014), so a price change is a one-file edit
+      2026-08-23 Maya: queued; lib/plans.ts untouched until the decision is recorded
   - seed_id: lnd-b-v2-route
     title: Ship v2 suggested-credit route with catalog cap
     status: done
     labels: [persona:backend, scenario:B]
-    summary: v2 caps the suggested credit at the plan price; v1 is deprecated, not removed.
-    notes: |
+    description: |
+      v2 caps the suggested credit at the plan price; v1 is deprecated, not removed.
+
       Outcome: /api/v2/disputes/[id]/suggested-credit returns min(disputed, plan price) through suggestDisputeCredit. v1 is unchanged apart from Deprecation and successor-version headers.
-      Evidence: PR-011, commit 27a0290 (Diego Ramos, 2026-08-03; reviewed by Lena Park): docs/ledgerly/prs/pr-011-suggested-credit-v2-route.md. ADR 0002.
+      Evidence: PR-011, commit 27a0290 (Diego Ramos, 2026-08-03; reviewed by Lena Park): docs/ledgerly/prs/pr-011-suggested-credit-v2-route.md. Decision: docs/ledgerly/adr/0002-suggested-credit-v2-cap.md.
       Verification: npx vitest run tests/suggested-credit-routes.test.ts at 27a0290: 4 passed. npm test: 13 passed.
-      Worked notes: Kept v1 so existing callers don't change under them. The client switch is a separate task.
+      Worked notes: Kept v1 so existing callers don't change under them. Route tests cover v1 compatibility, the v2 cap on dsp_1043, and 404s for both. The client switch is a separate task.
       Follow-ups: "Client contract test expects v2" (Done, red by design), "Migrate suggested-credit client to v2" (Queued).
+    external_notes: Done, v2 route live (PR-011); client still on v1
+    doc: docs/ledgerly/prs/pr-011-suggested-credit-v2-route.md
+    activity: |
+      2026-07-06 Diego: PR-007 shipped v1 and said he would add a capped version instead of changing v1
+      2026-08-03 Diego: opened PR-011; Lena reviewed the route tests
+      2026-08-03 Diego: merged as 27a0290; ADR 0002 accepted
   - seed_id: lnd-b-contract-test
     title: Client contract test expects v2
     status: done
     labels: [persona:qa, scenario:B]
-    summary: tests/suggested-credit-api.test.ts states the target and is red until the client migrates.
-    notes: |
+    description: |
+      tests/suggested-credit-api.test.ts states the target and is red until the client migrates.
+
       Outcome: The contract test asserts the client calls /api/v2/. It fails today because the client selects v1. That is intended.
-      Evidence: PR-012, commit 4ebd98b (Lena Park, 2026-08-05; reviewed by Diego Ramos): docs/ledgerly/prs/pr-012-suggested-credit-contract-test.md.
+      Evidence: PR-012, commit 4ebd98b (Lena Park, 2026-08-05; reviewed by Diego Ramos): docs/ledgerly/prs/pr-012-suggested-credit-contract-test.md. Context: docs/ledgerly/scenarios/b-suggested-credit-v2.md.
       Verification: npm test at 4ebd98b: 1 failed, 13 passed.
-      Worked notes: Added the reviewer agents in the same change so any edit that weakens this test is flagged.
+      Worked notes: Added the reviewer agents in the same change so any edit that weakens this test is flagged. Do not loosen it to go green.
       Follow-ups: "Migrate suggested-credit client to v2" (Queued).
+    external_notes: Done, red by design until the client moves to v2
+    doc: docs/ledgerly/prs/pr-012-suggested-credit-contract-test.md
+    activity: |
+      2026-08-03 Lena: reviewed PR-011 and said she would add a client test
+      2026-08-05 Lena: opened PR-012; Diego reviewed and asked that nobody weaken it
+      2026-08-05 Lena: merged as 4ebd98b; recorded "Contract tests describe the target" in docs/team/lena/decisions.md
   - seed_id: lnd-b-triage-1043
     title: Triage dsp_1043
     status: done
     labels: [persona:backend, scenario:B]
-    summary: Why the dsp_1043 panel shows $400 while the stored credit is $249.
-    notes: |
+    description: |
+      Why the dsp_1043 panel shows $400 while the stored credit is $249.
+
       Outcome: Not a data bug. dsp_1043 claims $400 on inv_1043, a $249 Scale invoice. The seed stores the capped credit ($249). The panel calls v1, which returns the raw claim ($400). v2 returns $249.
-      Evidence: PR-007 (2a931df) shipped v1 and the panel; PR-011 (27a0290) added v2; PR-012 (4ebd98b) added the contract test. ADR 0002.
+      Evidence: PR-007 (2a931df) shipped v1 and the panel; PR-011 (27a0290) added v2; PR-012 (4ebd98b) added the contract test. Pages: docs/ledgerly/prs/pr-007-dispute-detail-v1-credit.md, docs/ledgerly/prs/pr-011-suggested-credit-v2-route.md, docs/ledgerly/adr/0002-suggested-credit-v2-cap.md.
       Verification: GET /api/v1/disputes/dsp_1043/suggested-credit returns 40000; /api/v2/... returns 24900 (tests/suggested-credit-routes.test.ts).
       Worked notes: Checked the seed's suggestDisputeCredit call, both route handlers, and SUGGESTED_CREDIT_API_VERSION in lib/disputes/suggested-credit-api.ts. The fix is the client migration, not a data change.
       Follow-ups: "Migrate suggested-credit client to v2" (Queued).
+    external_notes: Done, not a data bug; the panel still calls v1
+    doc: docs/ledgerly/scenarios/b-suggested-credit-v2.md
+    activity: |
+      2026-07-06 Diego: shipped v1 and the dispute panel in PR-007; Sam noted dsp_1043 shows the cap warning
+      2026-08-03 Diego: added v2 returning $249 for dsp_1043 (PR-011)
+      2026-08-20 Diego: confirmed the $400 comes from v1 and the seed stores $249; started the client branch
   - seed_id: lnd-b-client-migration
     title: Migrate suggested-credit client to v2
     status: queued
     labels: [persona:backend, scenario:B]
-    summary: Point the suggested-credit client at v2 so the panel shows the capped credit.
-    notes: |
-      Start from branch diego/suggested-credit-client-v2 (head 0c8b91b): docs/ledgerly/prs/branch-diego-suggested-credit-client-v2.md.
+    description: |
+      Point the suggested-credit client at v2 so the panel shows the capped credit.
+
+      Context: v2 shipped in PR-011 and the contract test went in with PR-012; the client still selects v1 through SUGGESTED_CREDIT_API_VERSION in lib/disputes/suggested-credit-api.ts. Triage showed the $400 on dsp_1043 comes from v1: docs/ledgerly/scenarios/b-suggested-credit-v2.md.
+      Start from branch diego/suggested-credit-client-v2 (head 0c8b91b, draft, not merged). It adds the v2 response type and marks v1 deprecated but does not switch the version yet.
       Done when: tests/suggested-credit-api.test.ts passes without edits, and /disputes/dsp_1043 shows $249.00 within the Scale catalog price.
       Affects: the SuggestedCredit panel (frontend), the contract test (QA).
+    external_notes: Queued, draft branch diego/suggested-credit-client-v2 (0c8b91b)
+    doc: docs/ledgerly/prs/branch-diego-suggested-credit-client-v2.md
+    activity: |
+      2026-08-05 Lena: contract test merged (PR-012); red until the client moves to v2
+      2026-08-20 Diego: pushed draft branch diego/suggested-credit-client-v2 (0c8b91b)
+      2026-08-23 Diego: next step is switching the version to v2 and running the contract test unedited
   - seed_id: lnd-c-filter-pills
     title: Shared FilterPills and Disputes list
     status: done
     labels: [persona:frontend, scenario:C]
-    summary: One FilterPills component for the Invoices and Disputes lists.
-    notes: |
+    description: |
+      One FilterPills component for the Invoices and Disputes lists.
+
       Outcome: Both lists render the same FilterPills, and the Disputes list shipped.
-      Evidence: PR-006, commit d30cb09 (Sam Okafor, 2026-06-29; reviewed by Diego Ramos): docs/ledgerly/prs/pr-006-filter-pills-disputes.md.
+      Evidence: PR-006, commit d30cb09 (Sam Okafor, 2026-06-29; reviewed by Diego Ramos): docs/ledgerly/prs/pr-006-filter-pills-disputes.md. Context: docs/ledgerly/scenarios/c-shared-filter-pills.md.
       Verification: npm test at d30cb09: 6 passed. Build and lint clean.
       Worked notes: Review covered layout and the active state. Nobody clicked a filter and checked the rows, and no test covers filtering. The pills write ?state=; everything else reads ?status=.
       Follow-ups: "Overdue and Needs review filters do nothing" (Queued), "Regression test for list filters" (Queued).
+    external_notes: Done, shipped in PR-006; known filter bug tracked separately
+    doc: docs/ledgerly/prs/pr-006-filter-pills-disputes.md
+    activity: |
+      2026-06-22 Sam: PR-005 added the Invoices list that reads ?status=
+      2026-06-29 Sam: opened PR-006; Diego reviewed layout and the active pill
+      2026-06-29 Sam: merged as d30cb09; the pills write ?state=, which review did not catch
   - seed_id: lnd-c-filter-fix
     title: Overdue and Needs review filters do nothing
     status: queued
     labels: [persona:frontend, scenario:C]
-    summary: Clicking a status pill on Invoices or Disputes still shows every row.
-    notes: |
+    description: |
+      Clicking a status pill on Invoices or Disputes still shows every row.
+
       Repro: /invoices, click Overdue. The URL becomes ?state=OVERDUE and every invoice is listed. Same on /disputes with Needs review.
-      Cause: components/filter-pills.tsx writes state; the pages, /api/invoices, /api/disputes, and the header search read status. Introduced in PR-006 (d30cb09).
-      Decide first: change the pills, or change the pages and APIs. Frontend owns the call.
+      Cause: components/filter-pills.tsx writes state; the pages, /api/invoices, /api/disputes, and the header search read status. Introduced in PR-006 (d30cb09): docs/ledgerly/prs/pr-006-filter-pills-disputes.md.
+      Options: change FilterPills to write status (one file), or change two pages, two APIs, and the header search to read state (five files and an API contract). Context: docs/ledgerly/scenarios/c-shared-filter-pills.md.
+      Decide first: change the pills, or change the pages and APIs. Frontend owns the call; the backend API contract constrains it.
+    external_notes: Queued, bug reproduced; waiting on the key decision
+    doc: docs/ledgerly/scenarios/c-shared-filter-pills.md
+    activity: |
+      2026-06-29 Sam: PR-006 merged with the pills writing ?state=
+      2026-06-29 Diego: approved PR-006 after checking the pills render and search still works
+      2026-08-23 Sam: queued; first call is whether the pills or the pages change the key
   - seed_id: lnd-c-filter-test
     title: Regression test for list filters
     status: queued
     labels: [persona:qa, scenario:C]
-    summary: A test that fails if a status pill stops filtering either list.
-    notes: |
+    description: |
+      A test that fails if a status pill stops filtering either list.
+
+      Context: no test covers list filtering, which is how PR-006 shipped the mismatch: docs/ledgerly/prs/pr-006-filter-pills-disputes.md and docs/ledgerly/scenarios/c-shared-filter-pills.md.
       Cover both /invoices and /disputes: the pill href and the key the page reads must agree.
-      Context: docs/ledgerly/scenarios/c-shared-filter-pills.md.
+      Next: write it against the key Sam chooses in "Overdue and Needs review filters do nothing". Per the contract-test decision, it may start red.
+    external_notes: Queued, to follow the filter key decision
+    doc: docs/ledgerly/scenarios/c-shared-filter-pills.md
+    activity: |
+      2026-06-29 Diego: PR-006 merged with no filter test; review checked layout only
+      2026-08-05 Lena: decided contract tests describe the target and may start red (docs/team/lena/decisions.md)
+      2026-08-23 Lena: queued; scope is /invoices and /disputes, pill href against the page key
   - seed_id: lnd-d-a11y-harness
     title: WCAG contrast and label checks
     status: done
     labels: [persona:qa, scenario:D]
-    summary: npm run test:a11y checks every rendered text pair at 4.5:1 in both themes, plus form labels.
-    notes: |
+    description: |
+      npm run test:a11y checks every rendered text pair at 4.5:1 in both themes, plus form labels.
+
       Outcome: The suite runs separately from npm test and found seven failing pairs.
-      Evidence: PR-010, commit a4c6443 (Lena Park with Noor Haddad, 2026-07-27; reviewed by Sam Okafor): docs/ledgerly/prs/pr-010-a11y-checks.md.
+      Evidence: PR-010, commit a4c6443 (Lena Park with Noor Haddad, 2026-07-27; reviewed by Sam Okafor): docs/ledgerly/prs/pr-010-a11y-checks.md. Findings: docs/ledgerly/contrast-audit.md.
       Verification: npm run test:a11y at a4c6443: 7 failed, 83 passed.
-      Worked notes: Pairs come from what components actually render, listed with where each shows.
+      Worked notes: Pairs come from what components actually render, listed with where each shows. Kept out of npm test on purpose so contrast work doesn't block unrelated changes.
       Follow-ups: "Contrast audit" (Done), "Contrast token update" (For review).
+    external_notes: Done, 7 known failures feed the token update
+    doc: docs/ledgerly/prs/pr-010-a11y-checks.md
+    activity: |
+      2026-07-27 Lena: opened PR-010 with Noor; Sam reviewed and confirmed the warning badges are faint
+      2026-07-27 Lena: merged as a4c6443; 7 failed, 83 passed
+      2026-07-27 Noor: recorded "4.5:1 for every text pair" in docs/team/noor/decisions.md
   - seed_id: lnd-d-contrast-audit
     title: Contrast audit
     status: done
     labels: [persona:design, scenario:D]
-    summary: Every failing pair with its ratio, and proposed light-theme values.
-    notes: |
+    description: |
+      Every failing pair with its ratio, and proposed light-theme values.
+
       Outcome: Six light pairs and one dark pair fail. Proposed four light token values that pass.
-      Evidence: docs/ledgerly/contrast-audit.md.
+      Evidence: docs/ledgerly/contrast-audit.md (Noor Haddad, 2026-07-28), from npm run test:a11y at PR-010 (docs/ledgerly/prs/pr-010-a11y-checks.md).
       Verification: ratios match npm run test:a11y at a4c6443.
       Worked notes: The donut in lib/dashboard.ts uses literal hex, so token changes won't reach it.
       Follow-ups: "Contrast token update" (For review), "Donut colors from tokens" (Queued).
+    external_notes: Done, audit lists 7 failing pairs and 4 proposed tokens
+    doc: docs/ledgerly/contrast-audit.md
+    activity: |
+      2026-07-27 Noor: co-authored the a11y suite in PR-010
+      2026-07-28 Noor: published the audit with ratios and proposed light-theme values
+      2026-08-19 Noor: applied the proposed values on noor/contrast-tokens
   - seed_id: lnd-d-token-update
     title: Contrast token update
     status: for-review
     labels: [persona:design, scenario:D]
-    summary: Darken status and muted tokens so every text pair passes 4.5:1.
-    notes: |
-      Branch: noor/contrast-tokens (head 9772b15): docs/ledgerly/prs/branch-noor-contrast-tokens.md.
-      State: light theme fixed. npm run test:a11y on the branch: 1 failed, 89 passed. The remaining failure is dark --danger on --danger-soft.
+    description: |
+      Darken status and muted tokens so every text pair passes 4.5:1.
+
+      Branch: noor/contrast-tokens (head 9772b15, not merged): docs/ledgerly/prs/branch-noor-contrast-tokens.md.
+      State: light theme fixed. npm run test:a11y on the branch: 1 failed, 89 passed. The remaining failure is dark --danger on --danger-soft (3.62:1).
+      Evidence: audit in docs/ledgerly/contrast-audit.md; scenario in docs/ledgerly/scenarios/d-contrast-tokens.md. The donut still uses the old hex values.
       Review needed from: design owner before merge.
+    external_notes: For review, branch noor/contrast-tokens (9772b15); 1 dark-theme failure left
+    doc: docs/ledgerly/prs/branch-noor-contrast-tokens.md
+    activity: |
+      2026-07-28 Noor: audit proposed the four light-theme values
+      2026-08-19 Noor: pushed noor/contrast-tokens (9772b15); a11y 1 failed, 89 passed
+      2026-08-23 Noor: in review; dark --danger on --danger-soft still fails at 3.62:1
   - seed_id: lnd-d-donut-tokens
     title: Donut colors from tokens
     status: queued
     labels: [persona:frontend, scenario:D]
-    summary: The dispute donut uses literal hex values that won't follow a token change.
-    notes: |
-      Where: lib/dashboard.ts disputeBreakdown colors #dc2626, #d97706, #4f46e5 (PR-008, a7dc9fa).
+    description: |
+      The dispute donut uses literal hex values that won't follow a token change.
+
+      Context: PR-008 (a7dc9fa) added the donut; Noor asked in review whether it could use the tokens, and Sam used hex because Recharts wants a color string: docs/ledgerly/prs/pr-008-dashboard.md. The contrast branch changes the tokens and leaves the donut behind: docs/ledgerly/prs/branch-noor-contrast-tokens.md.
+      Where: lib/dashboard.ts disputeBreakdown colors #dc2626, #d97706, #4f46e5.
       Done when: the donut slices use the same values as --danger, --warning, and --indigo in both themes.
+    external_notes: Queued, follows the contrast token update
+    doc: docs/ledgerly/prs/pr-008-dashboard.md
+    activity: |
+      2026-07-13 Sam: PR-008 merged with hex donut colors; Noor asked for tokens in review
+      2026-08-19 Noor: noted on noor/contrast-tokens that the donut still uses the old hex values
+      2026-08-23 Sam: queued; read the colors from the tokens once the token update lands
   - seed_id: lnd-e-resolve-scaffold
     title: Dispute resolution scaffold
     status: done
     labels: [persona:backend, scenario:E]
-    summary: Helper stub, a resolve route returning 501, and a disabled Resolution panel.
-    notes: |
+    description: |
+      Helper stub, a resolve route returning 501, and a disabled Resolution panel.
+
       Outcome: The shape of resolution is fixed across three files. Nothing persists yet.
       Evidence: PR-013, commit eb76c77 (Diego Ramos, 2026-08-10; reviewed by Sam Okafor): docs/ledgerly/prs/pr-013-resolve-scaffold.md.
       Verification: npm test at eb76c77: 1 failed, 13 passed. POST /api/disputes/dsp_1043/resolve with {"action":"accept"} returns 501.
+      Worked notes: The helper will cap through suggestDisputeCredit like everything else; the reviewer note needs to persist when it ships.
       Follow-ups: "Finish dispute resolution" (Queued).
+    external_notes: Done, scaffold merged (PR-013); resolve route returns 501
+    doc: docs/ledgerly/prs/pr-013-resolve-scaffold.md
+    activity: |
+      2026-08-10 Diego: opened PR-013; Sam reviewed the disabled panel
+      2026-08-10 Sam: asked that the reviewer note persist when it ships; Diego agreed
+      2026-08-10 Diego: merged as eb76c77
   - seed_id: lnd-e-resolve
     title: Finish dispute resolution
     status: queued
     labels: [persona:backend, scenario:E]
-    summary: Accept or decline a dispute, cap any credit at the plan price, and save the reviewer note.
-    notes: |
+    description: |
+      Accept or decline a dispute, cap any credit at the plan price, and save the reviewer note.
+
+      Context: PR-013 fixed the shape and left the route returning 501: docs/ledgerly/prs/pr-013-resolve-scaffold.md. A $400 claim on a $249 Scale invoice (dsp_1043) is valid input; the credit is capped.
       Files: lib/disputes/resolve.ts, app/api/disputes/[id]/resolve/route.ts, and the Resolution panel in app/disputes/[id]/page.tsx.
       Rules: cap with suggestDisputeCredit and planPriceCents; persist ACCEPTED or DECLINED and the reviewer note.
       Affects: the dispute detail page (frontend).
+    external_notes: Queued, scaffold in place; nothing persists yet
+    doc: docs/ledgerly/prs/pr-013-resolve-scaffold.md
+    activity: |
+      2026-08-10 Diego: scaffold merged (PR-013); route returns 501
+      2026-08-10 Sam: reviewer note must persist when resolution ships
+      2026-08-23 Diego: queued; next step is the helper in lib/disputes/resolve.ts, capped through suggestDisputeCredit
   - seed_id: lnd-pm-nudge-activity
     title: Spec Nudge activity logging
     status: in-progress
     labels: [persona:pm]
-    summary: Turn PRD FR-9 to FR-11 into a buildable spec for logging each Nudge as an activity.
-    notes: |
-      Context: prds/prd-01-collections-command-center.md, section 6.3. Today /api/nudge acknowledges and persists nothing (PR-009, c391c7b).
+    description: |
+      Turn PRD FR-9 to FR-11 into a buildable spec for logging each Nudge as an activity.
+
+      Context: prds/prd-01-collections-command-center.md, section 6.3, merged in PR-004: docs/ledgerly/prs/pr-004-collections-prd.md. Today /api/nudge acknowledges and persists nothing (PR-009, c391c7b): docs/ledgerly/prs/pr-009-collections-page.md.
       Open: failure states for bounced email (FR-11).
+      Next: finish the failure states, then hand the spec to frontend and backend.
+    external_notes: In progress, spec drafted; bounced-email states open
+    doc: docs/ledgerly/prs/pr-004-collections-prd.md
+    activity: |
+      2026-06-15 Maya: PRD merged in PR-004 with FR-9 to FR-11
+      2026-07-20 Maya: reviewed PR-009; the Nudge endpoint acknowledges and persists nothing
+      2026-08-23 Maya: spec in progress; failure states for bounced email still open
   - seed_id: lnd-qa-extra-accounts
     title: Verify extra seed accounts
     status: done
     labels: [persona:qa]
-    summary: The fourteen extra accounts load, and no existing expectation moved.
-    notes: |
+    description: |
+      The fourteen extra accounts load, and no existing expectation moved.
+
       Outcome: Seed counts are stable across reseeds, both extra overdue accounts show on Collections, and unit tests are unchanged.
       Evidence: PR-015, commit fb21d3c (Diego Ramos, 2026-08-21; reviewed by Lena Park): docs/ledgerly/prs/pr-015-extra-accounts.md.
-      Verification: npm test at fb21d3c: 1 failed, 14 passed.
+      Verification: npm test at fb21d3c: 1 failed, 14 passed (the known suggested-credit contract test).
+      Worked notes: Reseeded and compared counts; checked Collections for the two extra overdue accounts.
+      Follow-ups: none.
+    external_notes: Done, 14 extra accounts verified (PR-015)
+    doc: docs/ledgerly/prs/pr-015-extra-accounts.md
+    activity: |
+      2026-08-21 Diego: opened PR-015 with fourteen extra accounts; Lena reviewed
+      2026-08-21 Lena: counts stable across reseeds; both extra overdue accounts show on Collections
+      2026-08-21 Diego: merged as fb21d3c
