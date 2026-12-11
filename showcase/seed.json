@@ -1,0 +1,24 @@
+{
+  "seed_version": 3,
+  "marker": "docs/ledgerly/.seed.json",
+  "lock": "docs/ledgerly/.seed.lock",
+  "lock_ttl_minutes": 10,
+  "copies": [
+    { "from": "showcase/library", "to": "docs/ledgerly" },
+    { "from": "showcase/team", "to": "docs/team" },
+    { "from": "showcase/media", "to": "media/ledgerly" }
+  ],
+  "tasks": "showcase/tasks.yaml",
+  "never_overwrite": [
+    "docs/team/roster.md",
+    "docs/team/*/notes.md",
+    "docs/team/*/open-threads.md"
+  ],
+  "personas": {
+    "pm": "persona:pm",
+    "designer": "persona:designer",
+    "frontend": "persona:frontend",
+    "backend": "persona:backend",
+    "qa": "persona:qa"
+  }
+}

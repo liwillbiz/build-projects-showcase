@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+// Consistency check for the showcase seed. Run from the repo root: node showcase/check.mjs
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const showcase = path.join(root, "showcase");
+const errors = [];
+const fail = (msg) => errors.push(msg);
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    return statSync(full).isDirectory() ? walk(full) : [full];
+  });
+}
+
+function frontmatter(text) {
+  const match = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!match) return null;
+  return Object.fromEntries(
+    match[1].split("\n").map((line) => {
+      const i = line.indexOf(":");
+      return [line.slice(0, i).trim(), line.slice(i + 1).trim().replace(/^"(.*)"$/, "$1")];
+    }),
+  );
+}
+
+function git(...args) {
+  return execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
+}
+
+const docs = walk(path.join(showcase, "library"))
+  .concat(walk(path.join(showcase, "team")))
+  .filter((file) => file.endsWith(".md"));
+
+const seen = new Map();
+for (const file of docs) {
+  const fm = frontmatter(readFileSync(file, "utf8"));
+  const rel = path.relative(root, file);
+  if (!fm?.seed_id) {
+    fail(`${rel}: missing seed_id`);
+    continue;
+  }
+  if (seen.has(fm.seed_id)) fail(`${rel}: seed_id ${fm.seed_id} also in ${seen.get(fm.seed_id)}`);
+  seen.set(fm.seed_id, rel);
+}
+
+const tasks = readFileSync(path.join(showcase, "tasks.yaml"), "utf8");
+const declared = [...tasks.matchAll(/^  - (\S+)$/gm)].map((m) => m[1]);
+
+// tasks.yaml has a fixed layout: "    key: value" or "    key: |" followed by lines indented six spaces.
+function parseTasks(text) {
+  const out = [];
+  let task = null;
+  let block = null;
+  for (const line of text.split("\n")) {
+    const start = line.match(/^  - seed_id: (\S+)$/);
+    if (start) {
+      task = { seed_id: start[1] };
+      out.push(task);
+      block = null;
+      continue;
+    }
+    if (!task) continue;
+    const field = line.match(/^    ([a-z_]+): ?(.*)$/);
+    if (field) {
+      const [, key, value] = field;
+      block = value === "|" ? key : null;
+      task[key] = block ? "" : value.trim().replace(/^"(.*)"$/, "$1");
+    } else if (block && /^      /.test(line)) {
+      task[block] += `${line.slice(6)}\n`;
+    } else if (block && line.trim() === "") {
+      task[block] += "\n";
+    } else if (!/^\s*$/.test(line)) {
+      block = null;
+    }
+  }
+  return out;
+}
+
+const parsed = parseTasks(tasks);
+const taskIds = parsed.map((t) => t.seed_id);
+if (new Set(taskIds).size !== taskIds.length) fail("tasks.yaml: duplicate seed_id");
+if (!/^seed_version: 3$/m.test(tasks)) fail("tasks.yaml: seed_version must be 3");
+
+const STATUSES = ["queued", "in-progress", "for-review", "done"];
+const ROLES = ["PM", "Designer", "Frontend", "Backend", "QA"];
+const docRoots = { "docs/ledgerly/": "library", "docs/team/": "team" };
+const storeFile = (ref) => {
+  const root = Object.keys(docRoots).find((r) => ref.startsWith(r));
+  return root ? path.join(showcase, docRoots[root], ref.slice(root.length)) : null;
+};
+
+for (const t of parsed) {
+  const id = t.seed_id;
+  for (const key of ["title", "status", "labels", "description", "external_notes", "doc", "activity"]) {
+    if (!t[key]?.trim()) fail(`tasks.yaml ${id}: missing ${key}`);
+  }
+  if (t.status && !STATUSES.includes(t.status)) fail(`tasks.yaml ${id}: unknown status ${t.status}`);
+  if (/seed_id/.test(t.description ?? "")) fail(`tasks.yaml ${id}: description must not contain seed_id`);
+  if (/\n/.test((t.external_notes ?? "").trim())) fail(`tasks.yaml ${id}: external_notes must be one line`);
+  if (t.doc) {
+    const file = storeFile(t.doc);
+    if (!file || !t.doc.endsWith(".md") || !existsSync(file)) {
+      fail(`tasks.yaml ${id}: doc ${t.doc} is not a page under showcase/library or showcase/team`);
+    }
+  }
+  const entries = (t.activity ?? "").split("\n").filter((l) => l.trim());
+  if (entries.length < 2 || entries.length > 4) fail(`tasks.yaml ${id}: activity needs 2 to 4 entries, found ${entries.length}`);
+  for (const entry of entries) {
+    const m = entry.match(/^(\d{4}-\d{2}-\d{2}) (\w+): \S/);
+    if (!m || !ROLES.includes(m[2])) fail(`tasks.yaml ${id}: activity entry should be "YYYY-MM-DD Role: text": ${entry}`);
+  }
+}
+for (const t of parsed) {
+  for (const label of (t.labels ?? "").replace(/^\[|\]$/g, "").split(",").map((s) => s.trim()).filter(Boolean)) {
+    if (!declared.includes(label)) fail(`tasks.yaml: label ${label} is not declared`);
+  }
+}
+for (const label of declared.filter((l) => l.startsWith("persona:"))) {
+  if (!parsed.some((t) => (t.labels ?? "").includes(label))) fail(`tasks.yaml: no task for ${label}`);
+}
+for (const [ref] of tasks.matchAll(/docs\/(?:ledgerly|team)\/[\w./-]+?\.md/g)) {
+  const file = storeFile(ref);
+  if (!file || !existsSync(file)) fail(`tasks.yaml: missing doc ${ref}`);
+}
+if (/\{(sha|test|a11y):/.test(tasks)) fail("tasks.yaml: unrendered token");
+
+const marker = readFileSync(path.join(showcase, "seed.json"), "utf8");
+if (JSON.parse(marker).seed_version !== 3) fail("seed.json: seed_version must be 3");
+
+const shallow = git("rev-parse", "--is-shallow-repository").trim() === "true";
+const prDir = path.join(showcase, "library", "prs");
+for (const name of readdirSync(prDir).filter((n) => n !== "index.md")) {
+  const text = readFileSync(path.join(prDir, name), "utf8");
+  const fm = frontmatter(text);
+  const sha = fm.sha ?? fm.head_sha;
+  if (!sha || fm.short_sha !== sha.slice(0, 7)) fail(`${name}: sha and short_sha disagree`);
+  if (shallow) continue;
+  try {
+    git("cat-file", "-e", `${sha}^{commit}`);
+  } catch {
+    fail(`${name}: commit ${sha} not in this clone`);
+    continue;
+  }
+  if (fm.pr && !git("log", "-1", "--format=%s", sha).includes(`(${fm.pr})`)) {
+    fail(`${name}: commit subject does not cite ${fm.pr}`);
+  }
+  const shown = git("show", "--format=", sha);
+  const excerpt = text.match(/```diff\n([\s\S]*?)```/)?.[1] ?? "";
+  for (const line of excerpt.split("\n").filter((l) => /^[+-]/.test(l))) {
+    if (!shown.includes(line)) fail(`${name}: excerpt line not in git show: ${line}`);
+  }
+}
+
+const OWNER_ONLY = {
+  pm: "frozen through the end of the fiscal year",
+  designer: "stays held until dark `--danger`",
+  frontend: "`status` is the canonical key",
+  backend: "the planned month-end export",
+  qa: "does not block a release until the client migration merges",
+};
+const everything = walk(showcase)
+  .filter((f) => /\.(md|yaml|json)$/.test(f))
+  .concat(walk(path.join(root, ".cursor")).filter((f) => f.endsWith(".md")));
+for (const [role, phrase] of Object.entries(OWNER_ONLY)) {
+  const hits = everything.filter((f) => readFileSync(f, "utf8").includes(phrase));
+  const notes = path.join(showcase, "team", role, "notes.md");
+  if (hits.length !== 1 || hits[0] !== notes) {
+    fail(`owner-only fact for ${role} found in: ${hits.map((h) => path.relative(root, h)).join(", ") || "nowhere"}`);
+  }
+}
+
+const questions = readFileSync(path.join(showcase, "team", "demo-questions.md"), "utf8");
+for (const [, num] of questions.matchAll(/PR-(\d{3})/g)) {
+  if (!readdirSync(prDir).some((n) => n.startsWith(`pr-${num}-`))) fail(`demo-questions.md: no page for PR-${num}`);
+}
+
+if (errors.length) {
+  console.error(errors.map((e) => `✗ ${e}`).join("\n"));
+  process.exit(1);
+}
+console.log(
+  `✓ ${seen.size} docs, ${taskIds.length} tasks, ${readdirSync(prDir).length - 1} PR pages${shallow ? " (shallow clone: SHA checks skipped)" : ""}`,
+);

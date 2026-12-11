@@ -27,6 +27,10 @@ Customers come from the seed only: the ten Fieldnote book accounts in `prisma/se
 - The book date is fixed at 23 Aug 2026 (`lib/clock.ts`). Age invoices against `DEMO_AS_OF`, never `Date.now()`.
 - Dispute `dsp_1043` claims $400 against a $249 Scale invoice. That is valid input: credits are capped at the plan price by `lib/dispute-credit.ts`.
 
+## Known open work
+
+Known bugs and unfinished features are tracked as tasks, not as rules. Check the Project tracker before you change them, and say which task a change closes. Today that includes the suggested-credit client still on v1, the status filter pills, contrast failures in `tests/a11y/`, and the dispute resolution stub.
+
 ## Voice
 
 Calm, specific, short. Prefer "invoice" and "credit" over "synergy." UI copy should sound like Fieldnote, not "Welcome to your app."

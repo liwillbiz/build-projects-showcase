@@ -1,0 +1,57 @@
+---
+seed_id: lib-start-here
+title: Start here
+---
+
+# Start here
+
+Ledgerly is the billing and collections app for Fieldnote Workspace. Five team roles have built it since June 2026. Everything in this Project comes from that team's real work: the git history, the pull request pages, the tracked tasks, and each role's notes.
+
+You join as one of the five roles.
+
+## 1. Take a role
+
+Tell your coordinator which role you're taking, for example "I'm the Designer". Or ask "who's on the team?" to see the roster.
+
+| Role | Focus | Owns |
+| --- | --- | --- |
+| PM | Product management | Catalog, PRDs, scope |
+| Designer | Design and accessibility | Tokens, themes, accessibility |
+| Frontend | Frontend engineering | Pages, shared components, dashboard |
+| Backend | Backend engineering | Schema, seed, APIs, dispute credit |
+| QA | Quality assurance | Tests, the a11y suite, release checks |
+
+Your role's open tasks are assigned to you, and any questions waiting for that role are shown.
+
+Every seeded task is complete when you open it: the description has the outcome, evidence, verification, worked notes, follow-ups, and a short dated Activity log; the external note is a one-line status; and one link opens the primary page in `docs/ledgerly/`. Other pages the description cites are plain store paths. The `seed_id` lives only in the task's internal notes.
+
+## 2. Pick a scenario
+
+Each scenario is a change in one area that affects other people's areas.
+
+| Scenario | The change | Who it pulls in |
+| --- | --- | --- |
+| [A. Catalog price change](scenarios/a-catalog-price-change.md) | Change the Scale price | PM, then backend, frontend, QA |
+| [B. Suggested credit v1 to v2](scenarios/b-suggested-credit-v2.md) | Move the client to the capped v2 API | Backend, then frontend, QA |
+| [C. Shared FilterPills](scenarios/c-shared-filter-pills.md) | Fix the Overdue and Needs review filters | Frontend, then backend, QA |
+| [D. Contrast tokens](scenarios/d-contrast-tokens.md) | Make every status color pass 4.5:1 | Designer, then Frontend, QA |
+
+There is also an optional scenario E: finish dispute resolution (see the "Finish dispute resolution" task).
+
+## 3. Ask the team
+
+Ask your coordinator anything about the team's work. If the shared history answers the question, you get the answer with citations. If only the owner would know, for example their intent, timing, or a decision they haven't published, the question goes to the owner's coordinator and the answer comes back attributed to them.
+
+Try the questions in [`docs/team/demo-questions.md`](../team/demo-questions.md).
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `docs/ledgerly/overview.md` | Product, team, and timeline |
+| `docs/ledgerly/architecture.md` | How the app is put together |
+| `docs/ledgerly/data-model.md` | Schema |
+| `docs/ledgerly/runbook.md` | Run, seed, test |
+| `docs/ledgerly/prs/` | One page per merged pull request, each citing its real commit |
+| `docs/ledgerly/adr/` | Architecture decisions |
+| `docs/team/` | Roster, ownership, how we work, and one folder per role |
