@@ -10,6 +10,11 @@ title: How we work
 - Each member claims a persona with `claim-persona` ("I'm Diego"). One member can hold two. "Release Diego" gives it back.
 - Claiming assigns that persona's unowned tasks to you and shows the questions waiting for you.
 
+## Tasks
+
+- A task's description holds the context and the Activity log. The external note is its one-line status. The link is its primary Library page. Internal notes hold only the `seed_id`.
+- When you change a task, add a dated line to Activity ("2026-08-24 Sam: opened PR-016; Maya reviewed") and keep the external note current.
+
 ## Your folder
 
 `docs/team/<persona>/` belongs to whoever holds the persona.
