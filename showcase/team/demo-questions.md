@@ -32,4 +32,4 @@ Ask these in your own words. The first set is answered from shared history, with
 - C: "Fix the Overdue and Needs review filters, with a regression test."
 - D: "Finish the contrast token update" and "Move the donut colors to tokens."
 
-Playing alone? Claim one role, ask a routed question, then "switch to Backend" and answer it.
+Playing alone? Claim one role, ask a routed question to Backend (it waits in Backend's open threads), then say "switch to Backend". That releases your first role, claims Backend, and shows the waiting question so you can answer it. You hold one role at a time.

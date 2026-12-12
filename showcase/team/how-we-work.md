@@ -7,7 +7,7 @@ title: How we work
 
 ## Roles
 
-- Each member claims a role with `claim-persona` ("I'm the Backend"). One member can hold two. "Release Backend" gives it back.
+- Each member claims a role with `claim-persona` ("I'm the Backend"). A member holds one role at a time: "switch to QA" releases the current role and claims the new one. "Release Backend" gives it back.
 - Claiming assigns that role's unowned tasks to you and shows the questions waiting for you.
 
 ## Tasks

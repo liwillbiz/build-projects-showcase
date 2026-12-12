@@ -5,7 +5,7 @@ title: Team roster
 
 # Team roster
 
-Each Project member claims one role (or two). `claim-persona` edits this table; nothing else should. "Unclaimed" means nobody plays that role yet: questions for them wait in their `open-threads.md`, and answers drawn from their notes are marked unconfirmed.
+Each Project member claims one role at a time. `claim-persona` edits this table; nothing else should. "Unclaimed" means nobody plays that role yet: questions for them wait in their `open-threads.md`, and answers drawn from their notes are marked unconfirmed.
 
 | Role | Focus | Label | Claimed by | Member id | Since |
 | --- | --- | --- | --- | --- | --- |
