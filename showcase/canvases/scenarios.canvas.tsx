@@ -397,11 +397,6 @@ function routeLabel(route: "history" | Role): string {
     : `Question will be sent to ${route} coordinator`;
 }
 
-function routedTo(s: Scenario): string {
-  const roles = Array.from(new Set(s.prompts.flatMap((d) => (d.route === "history" ? [] : [d.route]))));
-  return roles.map((r) => `${r} coordinator`).join(" and ");
-}
-
 function RouteTag({ route }: { route: "history" | Role }) {
   const t = useHostTheme();
   return (
@@ -574,18 +569,10 @@ function ScenarioView({ s }: { s: Scenario }) {
 
       <Stack gap={8}>
         <H2>Demo prompt</H2>
-        <Callout tone="info" title="Who asks and who answers">
-          <Stack gap={6}>
-            <Text>
-              <Text as="span" weight="semibold">Ask these as anyone who isn't making the change: </Text>
-              {s.askAs}
-            </Text>
-            <Text>
-              <Text as="span" weight="semibold">Routed questions are answered by: </Text>
-              {routedTo(s)}
-            </Text>
-          </Stack>
-        </Callout>
+        <Text>
+          <Text as="span" weight="semibold">Roles that should use this scenario: </Text>
+          {s.askAs}
+        </Text>
         <Table
           headers={["Prompt", "Expected response", "Key citations"]}
           rows={s.prompts.map((d) => [
