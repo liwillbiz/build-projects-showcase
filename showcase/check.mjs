@@ -83,7 +83,7 @@ function parseTasks(text) {
 const parsed = parseTasks(tasks);
 const taskIds = parsed.map((t) => t.seed_id);
 if (new Set(taskIds).size !== taskIds.length) fail("tasks.yaml: duplicate seed_id");
-if (!/^seed_version: 5$/m.test(tasks)) fail("tasks.yaml: seed_version must be 5");
+if (!/^seed_version: 6$/m.test(tasks)) fail("tasks.yaml: seed_version must be 6");
 
 const STATUSES = ["queued", "in-progress", "for-review", "done"];
 const ROLES = ["PM", "Designer", "Frontend", "Backend", "QA"];
@@ -129,7 +129,7 @@ for (const [ref] of tasks.matchAll(/docs\/(?:ledgerly|team)\/[\w./-]+?\.md/g)) {
 if (/\{(sha|test|a11y):/.test(tasks)) fail("tasks.yaml: unrendered token");
 
 const seedConfig = JSON.parse(readFileSync(path.join(showcase, "seed.json"), "utf8"));
-if (seedConfig.seed_version !== 5) fail("seed.json: seed_version must be 5");
+if (seedConfig.seed_version !== 6) fail("seed.json: seed_version must be 6");
 for (const key of ["script", "bundle", "procedure"]) {
   if (!existsSync(path.join(root, seedConfig.github_prs?.[key] ?? "missing"))) fail(`seed.json: github_prs.${key} does not exist`);
 }

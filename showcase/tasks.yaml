@@ -13,7 +13,7 @@
 #                     beside the document link (see .cursor/skills/seed-project/github-prs.md step 5).
 #   activity       -> one dated line per entry: "YYYY-MM-DD Role: what happened"
 # Other pages cited in a description are plain store paths, not links.
-seed_version: 5
+seed_version: 6
 labels:
   - persona:pm
   - persona:designer

@@ -7,7 +7,7 @@ title: How we work
 
 ## Roles
 
-- Each member claims a role with `claim-persona` ("I'm the Backend"). A member holds one role at a time: "switch to QA" releases the current role and claims the new one. "Release Backend" gives it back.
+- Each member claims a role with `claim-persona` ("I'm the Backend"). A member holds one role at a time: "switch to QA" claims QA if it is free and releases the current role, and keeps the current role if QA is taken. "Release Backend" gives it back.
 - Claiming assigns that role's unowned tasks to you and shows the questions waiting for you.
 
 ## Tasks
@@ -31,13 +31,14 @@ The store is readable by everyone, so this is etiquette, not access control. Don
 ## Asking a question (`ask-the-team`)
 
 1. **Shared history first.** If `docs/ledgerly/`, the tracker, PR pages, or someone's `decisions.md` answers it, you get the answer with citations.
-2. **Owner-only questions go to the owner's coordinator.** Intent, timing, a pending decision, or anything only in someone's `notes.md`:
+2. **You hold the owning role.** Your coordinator answers as that role from its notes and decisions. Nothing is routed.
+3. **Owner-only questions go to the owner's coordinator.** Intent, timing, a pending decision, or anything only in someone's `notes.md`:
    - Your coordinator logs the thread in the owner's `open-threads.md`.
    - It messages the owner's coordinator with the question, links, and where to reply.
    - The owner's coordinator answers from its member's notes, asks its member if needed, and writes the answer to the thread (and to `decisions.md` if it is a decision).
    - Your coordinator relays the answer, attributed to the owner.
-3. **Fallback.** If the owner's coordinator can't be messaged or doesn't reply within the wait time, your coordinator opens a `question` task with the role label, owned by the claimed member, and tells you where the answer will land.
-4. **Role unclaimed.** Your coordinator answers from the owner's notes, marks the answer unconfirmed, names the owner, and leaves an unowned `question` task for whoever claims that role.
+4. **Fallback.** If the owner's coordinator can't be messaged or doesn't reply within the wait time, your coordinator opens a `question` task with the role label, owned by the claimed member, and tells you where the answer will land.
+5. **Role unclaimed.** Your coordinator answers from the owner's notes, marks the answer unconfirmed, names the owner, and leaves an unowned `question` task for whoever claims that role.
 
 **Wait time:** provisional, set after the dry runs. Until then, wait one exchange: if the owner's coordinator has not replied by the time your coordinator would otherwise finish its turn, open the `question` task.
 
