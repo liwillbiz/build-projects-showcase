@@ -3,13 +3,15 @@
 // seed-project runs it only when the seeding member answers yes. It never force-pushes and never writes main.
 //
 //   node showcase/github-prs.mjs plan [--remote origin] [--offline]
-//   node showcase/github-prs.mjs push <id> [--remote origin] [--apply]
+//   node showcase/github-prs.mjs push <id> [--remote origin] [--apply] [--no-pr-check]
 //   node showcase/github-prs.mjs advance <id> [--remote origin] [--apply]
 //   node showcase/github-prs.mjs link --store <project store root> [--apply]
 //   node showcase/github-prs.mjs status [--remote origin] [--wait 30]
 //
 // <id> is PR-002 … PR-015, designer/contrast-tokens, or backend/suggested-credit-client-v2.
 // push and advance print the git commands and change nothing without --apply.
+// push looks up the step's pull request with `gh` when the head branch is missing; --no-pr-check skips that
+// for a coordinator that already read every PR in one pass.
 // status reads pull request state with `gh` (read only) and retries while GitHub is still marking merges.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -345,7 +347,7 @@ function cmdPush() {
   if (!current && isAncestor(step.head_sha, heads[BASE])) {
     return console.log(`${step.head_branch} is gone from ${remote}, and ${step.head_sha.slice(0, 7)} is already on ${BASE}. Merged and deleted; not re-pushing it.`);
   }
-  if (!current) {
+  if (!current && !flag("no-pr-check")) {
     const closed = githubPrs(githubRepo())?.find((pr) => pr.headRefName === step.head_branch && pr.state !== "OPEN");
     if (closed) {
       return console.log(`${step.head_branch} is gone from ${remote}, and its pull request ${closed.url} is ${closed.state.toLowerCase()}. Not re-pushing it.`);

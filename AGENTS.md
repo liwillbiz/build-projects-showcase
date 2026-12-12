@@ -16,7 +16,7 @@ Fictional billing ops app for Fieldnote Workspace. Operator Avery Quinn. No auth
 
 This repo seeds a Grok Build Project with a five-role team's shared history. In a Project:
 
-> Read `docs/ledgerly/.seed.json` in the Project store. If it is missing, run `seed-project`. If it exists, skip seeding and run `claim-persona` for this member if they have not claimed one. For questions about the team's work, use `ask-the-team`. Create GitHub pull requests for the history only after the seeding member explicitly says yes to `seed-project`'s one question; with no answer, create none.
+> Read `docs/ledgerly/.seed.json` in the Project store. If it is missing, run `seed-project`. If it exists and its `github_prs.mode` is `creating`, a GitHub PR run stopped partway: run `seed-project` to finish it. If it exists and its `seed_version` is older than `showcase/seed.json`'s, run `seed-project` to upgrade it. Otherwise skip seeding and run `claim-persona` for this member if they have not claimed one. For questions about the team's work, use `ask-the-team`. Create GitHub pull requests for the history only after the seeding member explicitly says yes to `seed-project`'s one question; with no answer, create none.
 
 | Role | Focus | Label |
 | --- | --- | --- |

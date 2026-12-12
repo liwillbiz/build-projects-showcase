@@ -7,9 +7,10 @@
 #   labels         -> labels
 #   description    -> description, followed by an "Activity" section built from activity
 #   external_notes -> external_notes (one-line status)
-#   doc            -> links (the one primary Library page, store-relative; the tracker takes one link)
+#   doc            -> links (the task's one document link: the primary Library page, store-relative)
 #   pr             -> optional. The showcase PR or open branch this task is about. Only when the Project
-#                     opted in to GitHub PRs, seed-project adds that PR's GitHub URL as a second link.
+#                     opted in to GitHub PRs, seed-project adds that PR's GitHub URL as a pull request link
+#                     beside the document link (see .cursor/skills/seed-project/github-prs.md step 5).
 #   activity       -> one dated line per entry: "YYYY-MM-DD Role: what happened"
 # Other pages cited in a description are plain store paths, not links.
 seed_version: 4

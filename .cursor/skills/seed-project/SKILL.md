@@ -52,7 +52,7 @@ From `showcase/tasks.yaml`:
    | internal_notes | `seed_id: <seed_id>` and nothing else |
    | owner | none. `claim-persona` assigns owners |
 
-3. `seed_id` goes only in `internal_notes`, never in the description or external_notes. The tracker takes one document link per task, so other store paths named in the description stay plain text. Don't invent URLs.
+3. `seed_id` goes only in `internal_notes`, never in the description or external_notes. Each task gets exactly one document link, from `doc`, so other store paths named in the description stay plain text. Don't invent URLs. The only other link a task can get is its GitHub pull request link, added in step 7 for tasks with `pr` when the member opted in (see `github-prs.md` step 5).
 4. Don't use a generic "notes" field. If the tracker offers one, leave it empty and fill the fields above.
 
 ### Check the tasks
@@ -90,7 +90,7 @@ Tell the member, in two or three sentences, what was seeded and where to start: 
 
 ## 7. Optional: GitHub PRs
 
-Ask the seeding member one yes/no question: also create real GitHub pull requests for the history in this Project's repo? The default is no. All of them target a separate `showcase/history` branch, never `main`. Follow `github-prs.md` in this folder. Open the PRs with ManagePullRequest, passing `skip_branch_prefix_check: true` and an explicit `base_branch` (`showcase/history`) on every call. Verify state in one pass with `status`, not right after each push. Unsubscribe from the mirror PRs when done. Only an explicit yes creates anything. Any other outcome leaves `"github_prs": { "mode": "off" }` and changes nothing else.
+Ask the seeding member one yes/no question: also create real GitHub pull requests for the history in this Project's repo? The default is no. All of them target a separate `showcase/history` branch, never `main`. Follow `github-prs.md` in this folder. Open the PRs with ManagePullRequest, passing `skip_branch_prefix_check: true`, an explicit `base_branch` (`showcase/history`), and `draft` from the plan on every call. Unsubscribe from each PR right after creating it, before it is merged. Verify state in one pass with `status`, not right after each push. Ignore queued events on mirror PRs that arrive after the run. Only an explicit yes creates anything. Any other outcome leaves `"github_prs": { "mode": "off" }` and changes nothing else.
 
 Then run `claim-persona` for the member.
 
