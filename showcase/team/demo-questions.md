@@ -31,6 +31,5 @@ Ask these in your own words. The first set is answered from shared history, with
 - B: "Migrate the suggested-credit client to v2." Builds on `backend/suggested-credit-client-v2`.
 - C: "Fix the Overdue and Needs review filters, with a regression test."
 - D: "Finish the contrast token update" and "Move the donut colors to tokens."
-- E: "Finish dispute resolution."
 
 Playing alone? Claim one role, ask a routed question, then "switch to Backend" and answer it.

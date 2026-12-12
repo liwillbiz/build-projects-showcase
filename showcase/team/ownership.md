@@ -29,4 +29,3 @@ Who answers for each topic. Look up the role here, then the claimed member in `r
 | B. Suggested credit v1 to v2 | Backend | Frontend, QA |
 | C. Shared FilterPills | Frontend | Backend, QA |
 | D. Contrast tokens | Designer | Frontend, QA |
-| E. Dispute resolution | Backend | Frontend |

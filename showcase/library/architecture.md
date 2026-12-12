@@ -52,7 +52,6 @@ flowchart LR
 | B | `SUGGESTED_CREDIT_API_VERSION` in the client picks v1 or v2 |
 | C | FilterPills writes `state`; the pages, APIs, and header search read `status` |
 | D | Tokens in `app/globals.css`; the donut uses literal hex values in `lib/dashboard.ts` |
-| E | `lib/disputes/resolve.ts`, the resolve route, and the Resolution panel |
 
 ## Conventions
 

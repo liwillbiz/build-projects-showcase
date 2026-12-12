@@ -11,7 +11,7 @@ merged_on: "2026-08-10"
 sha: "208ea4e0fffdafaf222d725a3291182320306dbc"
 short_sha: "208ea4e"
 parent: "90d1503"
-scenarios: ["E"]
+scenarios: []
 ---
 
 # PR-013: Add dispute resolution scaffold
@@ -26,7 +26,7 @@ Shape of dispute resolution: the resolveDispute helper (throws), POST /api/dispu
 
 Defines the resolution shape across three files. Accept and Decline stay disabled and the route returns 501 until the helper ships.
 
-Scenarios: E (see the "Finish dispute resolution" task)
+Scenarios: None
 
 ## Files
 
@@ -72,4 +72,4 @@ Full diff: `git show 208ea4e`.
 
 ## Follow-ups
 
-- Finish dispute resolution (task)
+None recorded.

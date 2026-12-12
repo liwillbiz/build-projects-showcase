@@ -37,4 +37,3 @@ Careful with contracts. Deprecates before deleting.
 ## Open tasks
 
 - Migrate suggested-credit client to v2 (scenario B)
-- Finish dispute resolution (scenario E)

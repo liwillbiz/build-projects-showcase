@@ -72,7 +72,7 @@ Write `docs/ledgerly/.seed.json`:
 
 ```json
 {
-  "seed_version": 4,
+  "seed_version": 5,
   "seeded_at": "<ISO time>",
   "seeded_by_member": "<member name>",
   "seeded_by_member_id": "<member id>",
@@ -105,7 +105,8 @@ When the marker is older than `showcase/seed.json`:
 - **Labels and tasks:** Create any missing labels from `showcase/tasks.yaml`. If the legacy `persona:design` label exists in the tracker, migrate every task carrying `persona:design` to `persona:designer` (preserving other labels, owners, and statuses), and remove or retire the unused `persona:design` label. Match seeded tasks by `internal_notes` of `seed_id: <seed_id>` (or v1 first notes line `seed_id: <seed_id>`). Update `title`, `labels`, `description` (with the Activity section), `external_notes`, `links` (the `doc` link), and `internal_notes` (`seed_id: <seed_id>` only). Never change an owner, and never change a status a member has changed.
 - If a member edited a task's description since the last seed, keep their text and append any missing Activity entries.
 - **v3 to v4 (optional GitHub PRs):** Tasks gain an optional `pr` field. It changes nothing in the tracker unless `github_prs.mode` is `done`. If the marker has no `github_prs`, run step 7 once after the upgrade: one question, default no. If `mode` is `done`, overwriting `docs/ledgerly/**` drops the GitHub links, so run `node showcase/github-prs.mjs link --store <root> --apply` again, and add the GitHub link to any task that newly has a `pr`. Never re-ask a member who already answered, and never create PRs on upgrade without a yes.
-- Update the marker's `seed_version` to `4` and add `upgraded_at`. Keep `github_prs` as it is.
+- **v4 to v5 (scenario E dropped):** The Library and team docs lose their scenario E references, and the scaffold task loses its scenario label; the normal overwrite and label update cover those. Two removals need the tracker. First, for any seeded task whose `internal_notes` `seed_id` is no longer in `showcase/tasks.yaml`, cancel it if it is still `queued` and unowned; if a member started, owns, or completed it, leave it and tell the coordinator. Never delete it. Second, remove any tracker label that starts with `scenario:` and is not in `showcase/tasks.yaml` `labels` from every task, then retire the label. Keep the scaffold task, which stays as done history.
+- Update the marker's `seed_version` to `5` and add `upgraded_at`. Keep `github_prs` as it is.
 
 ## Checks
 
