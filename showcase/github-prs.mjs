@@ -6,9 +6,11 @@
 //   node showcase/github-prs.mjs push <id> [--remote origin] [--apply]
 //   node showcase/github-prs.mjs advance <id> [--remote origin] [--apply]
 //   node showcase/github-prs.mjs link --store <project store root> [--apply]
+//   node showcase/github-prs.mjs status [--remote origin] [--wait 30]
 //
 // <id> is PR-002 … PR-015, designer/contrast-tokens, or backend/suggested-credit-client-v2.
 // push and advance print the git commands and change nothing without --apply.
+// status reads pull request state with `gh` (read only) and retries while GitHub is still marking merges.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -26,7 +28,7 @@ const option = (name, fallback) => {
   const i = argv.indexOf(`--${name}`);
   return i > 0 && argv[i + 1] ? argv[i + 1] : fallback;
 };
-const positional = argv.slice(1).find((a, i, all) => !a.startsWith("--") && !all[i - 1]?.match(/^--(remote|store)$/));
+const positional = argv.slice(1).find((a, i, all) => !a.startsWith("--") && !all[i - 1]?.match(/^--(remote|store|wait)$/));
 const remote = option("remote", "origin");
 const apply = flag("apply");
 
@@ -40,6 +42,24 @@ function tryGit(...args) {
     return null;
   }
 }
+// gh is optional: null means "unknown", and callers fall back to git alone.
+function gh(...args) {
+  try {
+    return execFileSync("gh", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch {
+    return null;
+  }
+}
+function githubPrs(repo) {
+  const out = repo && gh("pr", "list", "--repo", repo, "--state", "all", "--limit", "200", "--json", "number,url,state,isDraft,headRefName,baseRefName");
+  if (!out) return null;
+  try {
+    return JSON.parse(out);
+  } catch {
+    return null;
+  }
+}
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const hasCommit = (sha) => tryGit("cat-file", "-e", `${sha}^{commit}`) !== null;
 // A remote tip this clone doesn't have can't be on the showcase chain.
 const isAncestor = (sha, tip) => Boolean(tip) && hasCommit(tip) && tryGit("merge-base", "--is-ancestor", sha, tip) !== null;
@@ -119,7 +139,7 @@ export function buildPlan() {
   const all = pages();
   const tasks = tasksByPr();
   const merged = all.filter((p) => p.fm.pr).sort((a, b) => a.fm.pr.localeCompare(b.fm.pr));
-  const branches = all.filter((p) => !p.fm.pr);
+  const branches = all.filter((p) => !p.fm.pr).sort((a, b) => a.fm.pushed_on.localeCompare(b.fm.pushed_on));
   const rootPage = merged[0];
   const steps = [];
   const footer = (id) =>
@@ -321,6 +341,16 @@ function cmdPush() {
     throw new Error(`${BASE} is at ${heads[BASE].slice(0, 7)}, expected ${step.base_sha.slice(0, 7)} or later before ${step.id}. Finish the earlier steps first.`);
   }
   const current = heads[step.head_branch];
+  // A missing branch whose commit is already on the base was merged and then deleted. Don't bring it back.
+  if (!current && isAncestor(step.head_sha, heads[BASE])) {
+    return console.log(`${step.head_branch} is gone from ${remote}, and ${step.head_sha.slice(0, 7)} is already on ${BASE}. Merged and deleted; not re-pushing it.`);
+  }
+  if (!current) {
+    const closed = githubPrs(githubRepo())?.find((pr) => pr.headRefName === step.head_branch && pr.state !== "OPEN");
+    if (closed) {
+      return console.log(`${step.head_branch} is gone from ${remote}, and its pull request ${closed.url} is ${closed.state.toLowerCase()}. Not re-pushing it.`);
+    }
+  }
   if (current === step.head_sha) console.log(`${step.head_branch} already at ${step.head_sha.slice(0, 7)}`);
   else if (current) throw new Error(`${step.head_branch} exists on ${remote} at ${current.slice(0, 7)}, not ${step.head_sha.slice(0, 7)}. Not overwriting it.`);
   else pushRef(step.head_sha, step.head_branch);
@@ -416,10 +446,46 @@ function cmdLink() {
   console.log(`${changed} file(s) ${apply ? "updated" : "to update"}, ${Object.keys(byId).length} link target(s)`);
 }
 
-const commands = { plan: cmdPlan, push: cmdPush, advance: cmdAdvance, link: cmdLink };
+// One bulk read after all steps. GitHub marks a fast-forwarded PR merged a few seconds after the push,
+// so an OPEN merged step is retried until --wait runs out before it counts as a problem.
+function cmdStatus() {
+  const plan = buildPlan();
+  const repo = githubRepo();
+  if (!repo) throw new Error(`Remote "${remote}" is not a GitHub repository.`);
+  const deadline = Date.now() + Number(option("wait", "30")) * 1000;
+  let rows;
+  for (;;) {
+    const prs = githubPrs(repo);
+    if (!prs) {
+      console.error(`✗ gh could not list pull requests in ${repo}. Read them with your GitHub tools instead.`);
+      process.exit(3);
+    }
+    rows = plan.steps.map((step) => {
+      const mine = prs.filter((pr) => pr.headRefName === step.head_branch);
+      const pr = mine.find((p) => p.baseRefName === step.base_branch) ?? mine[0];
+      const row = { id: step.id, kind: step.kind, expected: step.kind === "merged" ? "merged" : "open", base_branch: step.base_branch };
+      if (!pr) return { ...row, issue: "missing" };
+      const state = pr.state.toLowerCase();
+      const out = { ...row, number: pr.number, url: pr.url, state, base: pr.baseRefName, draft: pr.isDraft };
+      if (pr.baseRefName !== step.base_branch) return { ...out, issue: "wrong-base" };
+      if (step.kind === "merged" && state !== "merged") return { ...out, issue: state === "open" ? "not-merged-yet" : state };
+      if (step.kind === "open" && state === "closed") return { ...out, issue: "closed" };
+      if (step.kind === "open" && state === "merged") return { ...out, note: "merged by a member" };
+      if (step.kind === "open" && pr.isDraft !== step.draft) return { ...out, issue: step.draft ? "should-be-draft" : "should-not-be-draft" };
+      return out;
+    });
+    if (!rows.some((r) => r.issue === "not-merged-yet") || Date.now() >= deadline) break;
+    sleep(3000);
+  }
+  const ok = rows.every((r) => !r.issue);
+  console.log(JSON.stringify({ repo, ok, steps: rows }, null, 2));
+  if (!ok) process.exit(1);
+}
+
+const commands = { plan: cmdPlan, push: cmdPush, advance: cmdAdvance, link: cmdLink, status: cmdStatus };
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!commands[command]) {
-    console.error("usage: node showcase/github-prs.mjs plan|push <id>|advance <id>|link --store <dir> [--remote origin] [--apply]");
+    console.error("usage: node showcase/github-prs.mjs plan|push <id>|advance <id>|status [--wait 30]|link --store <dir> [--remote origin] [--apply]");
     process.exit(64);
   }
   try {

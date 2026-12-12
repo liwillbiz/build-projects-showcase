@@ -61,13 +61,31 @@ Add to `docs/ledgerly/.seed.json`, keeping what is there:
 
 For each entry in `steps`. Skip it when `prs[id]` already has a `url` and the expected state: `merged` for merged steps, `open` for open ones. A member may have merged an open PR into `showcase/history` since; record `merged` for it and move on. Don't reopen it, and don't treat the moved base as an error.
 
-1. `node showcase/github-prs.mjs push <id> --apply`. This creates `showcase/history` on the first step and pushes the head branch. It refuses when a branch already exists at a different commit; then set `blocked` with the message and stop.
-2. Look for an existing PR from that head branch in any state (GitHub read tools or `gh pr list --head <branch> --state all`). If there is one, record it. If not, open one with ManagePullRequest `create_pr`, passing `branch_name` = `head_branch`, `base_branch`, `title`, `body`, `draft`, and `skip_branch_prefix_check: true`. The member's yes is the explicit request for these branch names. Write `{ "number", "url", "state": "open" }` to `prs[id]` right away.
-3. Merged steps only: `node showcase/github-prs.mjs advance <id> --apply`, then set `prs[id].state` to `merged`. If a read shows the PR still open after the push, record `"state": "open"` and a `note`, and keep going. The next run will check it again.
+1. `node showcase/github-prs.mjs push <id> --apply`. This creates `showcase/history` on the first step and pushes the head branch. It refuses when a branch already exists at a different commit; then set `blocked` with the message and stop. It doesn't re-push a branch that was merged and deleted: either its commit is already on `showcase/history`, or `gh` shows its PR merged or closed.
+2. Look for an existing PR from that head branch in any state (GitHub read tools or `gh pr list --head <branch> --state all`).
+   - **One exists with base `base_branch`:** record it.
+   - **One exists with another base** (for example `main`, from an older version of this procedure): retarget it in place with ManagePullRequest `update_pr` (`pr_url`, `base_branch`, `body`), then record it. Don't close it and open a new one.
+   - **None exists:** open one with ManagePullRequest `create_pr`. Write `{ "number", "url", "state": "open" }` to `prs[id]` right away.
+
+   ManagePullRequest needs two arguments here that it otherwise defaults:
+   - `skip_branch_prefix_check: true`. Without it, `create_pr` refuses role branch names like `designer/design-tokens` because they don't start with the run's `cursor/` prefix. The member's yes is the explicit request for these branch names.
+   - `base_branch` from the plan (`showcase/history`). Without it, the PR opens against `main`.
+
+   Also pass `branch_name` = `head_branch`, `title`, `body`, and `draft` as the plan prints them.
+3. Merged steps only: `node showcase/github-prs.mjs advance <id> --apply`. Exit 0 means the PR's commit is on its base, so set `prs[id].state` to `merged` and move on. Don't read the PR right after the push: GitHub takes a few seconds to mark it merged, and an immediate read still says open.
 
 Use `title` and `body` exactly as the plan prints them. The titles keep the showcase number (`PR-014: …`), and the bodies contain no bare `#<number>`, which GitHub would link to the wrong pull request. These PRs mirror history: don't request reviews, comment, wait for CI, or merge them any other way.
 
-## 5. Link them
+## 5. Verify, unsubscribe, link
+
+Verify once, after all steps: `node showcase/github-prs.mjs status --wait 30`. It reads every mirrored PR with `gh` and re-reads while a merged step still shows open, for up to 30 seconds. Copy each row's `state`, `number`, and `url` into `prs[id]`.
+- `"ok": true` means every merged step is merged and every open step is open, each on `showcase/history`.
+- A row with an `issue` (`missing`, `wrong-base`, `not-merged-yet`, …) needs another pass of step 4 for that id. Only after the wait may a merged step be recorded as `open`, with a `note`.
+- Exit 3 means `gh` isn't available. Then read the PRs with your GitHub tools, waiting a few seconds before the first read.
+
+Unsubscribe: `create_pr` subscribes this coordinator to each PR's CI and review activity. Mirror PRs shouldn't wake anyone, so list your subscriptions (`cursor-subscriptions` `list_subscriptions`) and `unsubscribe` every one that names a mirrored PR or a mirrored head branch, merged and open alike. Do it once, after `status` comes back.
+
+Then link:
 
 1. Tracker: for every task in `showcase/tasks.yaml` with a `pr` field, add `prs[pr].url` as a second link next to the `doc` link. If the tracker accepts only one link, keep the `doc` link and end `external_notes` with ` · GitHub: <url>`.
 2. Library: `node showcase/github-prs.mjs link --store <Project store root> --apply`. Each PR page gets `pr_url` and an **On GitHub** line, links to PR pages get a GitHub link beside them, and plain `PR-0NN` mentions in `docs/ledgerly/` become GitHub links. Files in `docs/team/` are left alone.
@@ -75,8 +93,8 @@ Use `title` and `body` exactly as the plan prints them. The titles keep the show
 
 ## Resume and re-run
 
-Run the same steps again. Recorded PRs are skipped, `push` and `advance` do nothing when the remote is already there, and `link` only changes what is missing. A marker left at `"mode": "creating"` means a run stopped partway, so continue from step 4.
+Run the same steps again. Recorded PRs are skipped, `push` and `advance` do nothing when the remote is already there, and `link` only changes what is missing. A marker left at `"mode": "creating"` means a run stopped partway, so continue from step 4, then run step 5 again: `status` and the unsubscribe pass are safe to repeat.
 
 ## Undo
 
-Only when a member asks: close each PR with ManagePullRequest `set_pr_status` `closed`, delete the pushed branches, remove the `pr_url` and **On GitHub** lines by re-copying `showcase/library/`, and set `"mode": "off"`.
+Only when a member asks: close each PR with ManagePullRequest `set_pr_status` `closed`, delete the pushed branches, remove the `pr_url` and **On GitHub** lines by re-copying `showcase/library/`, and set `"mode": "off"`. A later yes won't re-push branches whose PRs are closed. Restore each branch on GitHub and reopen its PR first.
