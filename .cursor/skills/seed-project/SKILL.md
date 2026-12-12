@@ -33,6 +33,8 @@ Read `docs/ledgerly/.seed.lock`.
 - `showcase/team/` → `docs/team/`
 - `showcase/media/` → `media/ledgerly/`
 
+`showcase/canvases/` is optional presenter material and is not copied or created by the seed yet.
+
 Copy files as they are. Each doc has a `seed_id` in its frontmatter. If a store file with the same `seed_id` exists, overwrite it only when it is safe under the Upgrade rules.
 
 ## 4. Create labels and tasks

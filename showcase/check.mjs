@@ -174,9 +174,17 @@ const OWNER_ONLY = {
   backend: "the planned month-end export",
   qa: "does not block a release until the client migration merges",
 };
+// showcase/canvases/ is presenter-only and restates expected answers on purpose; ask-the-team must say it is never a history source.
+// check.mjs itself holds the phrases it searches for.
+const presenterOnly = path.join(showcase, "canvases") + path.sep;
+const scanned = (f) => /\.(md|yaml|yml|json|tsx?|jsx?|mjs|cjs|txt)$/.test(f) && !f.startsWith(presenterOnly) && f !== new URL(import.meta.url).pathname;
 const everything = walk(showcase)
-  .filter((f) => /\.(md|yaml|json)$/.test(f))
-  .concat(walk(path.join(root, ".cursor")).filter((f) => f.endsWith(".md")));
+  .concat(walk(path.join(root, ".cursor")))
+  .filter(scanned);
+const askTheTeam = readFileSync(path.join(root, ".cursor", "skills", "ask-the-team", "SKILL.md"), "utf8");
+if (!askTheTeam.includes("`showcase/canvases/`") || !askTheTeam.includes("presenter-only")) {
+  fail("ask-the-team must exclude showcase/canvases/ as presenter-only material that is never a history source");
+}
 for (const [role, phrase] of Object.entries(OWNER_ONLY)) {
   const hits = everything.filter((f) => readFileSync(f, "utf8").includes(phrase));
   const notes = path.join(showcase, "team", role, "notes.md");

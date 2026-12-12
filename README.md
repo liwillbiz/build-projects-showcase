@@ -54,6 +54,7 @@ sequenceDiagram
 | `showcase/team/` | `docs/team/`: roster, ownership, how we work, questions to try, one folder per persona |
 | `showcase/tasks.yaml` | Tracker tasks and labels. Each task sets `title`, `status`, `labels`, `description`, `external_notes`, `doc` (one primary Library page), and `activity` (a short dated log); `seed_id` goes only to the tracker's internal notes |
 | `showcase/media/` | `media/ledgerly/`: screenshots |
+| `showcase/canvases/` | Not seeded yet. Optional presenter views (a scenarios canvas and a start-here canvas) with demo prompts and expected answers. See `showcase/canvases/README.md` |
 | `showcase/check.mjs` | Validates the seed against this clone's history: `node showcase/check.mjs` |
 
 ## Demo scenarios

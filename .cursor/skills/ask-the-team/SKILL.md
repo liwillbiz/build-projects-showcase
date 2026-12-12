@@ -19,7 +19,7 @@ Search, in order:
 
 If that answers the question, reply with the answer and cite each source by path, PR number, and short SHA. Stop.
 
-Other roles' `notes.md` and `open-threads.md` are **not** shared history. Don't answer from them in this step.
+Other roles' `notes.md` and `open-threads.md` are **not** shared history. Don't answer from them in this step. Neither is `showcase/canvases/`: it is presenter-only material (demo prompts with expected answers), never a history source, and never a way to skip routing.
 
 ## 2. Route owner-only questions
 
