@@ -8,9 +8,11 @@
 #   description    -> description, followed by an "Activity" section built from activity
 #   external_notes -> external_notes (one-line status)
 #   doc            -> links (the one primary Library page, store-relative; the tracker takes one link)
+#   pr             -> optional. The showcase PR or open branch this task is about. Only when the Project
+#                     opted in to GitHub PRs, seed-project adds that PR's GitHub URL as a second link.
 #   activity       -> one dated line per entry: "YYYY-MM-DD Role: what happened"
 # Other pages cited in a description are plain store paths, not links.
-seed_version: 3
+seed_version: 4
 labels:
   - persona:pm
   - persona:designer
@@ -56,6 +58,7 @@ tasks:
       Follow-ups: none.
     external_notes: Done, merged as PR-014 (654ce30)
     doc: docs/ledgerly/prs/pr-014-catalog-price-copy.md
+    pr: PR-014
     activity: |
       2026-08-17 Frontend: opened PR-014; PM reviewed
       2026-08-17 Frontend: confirmed all four copies go through catalogSummary(); merged as 654ce30
@@ -89,6 +92,7 @@ tasks:
       Follow-ups: "Client contract test expects v2" (Done, red by design), "Migrate suggested-credit client to v2" (Queued).
     external_notes: Done, v2 route live (PR-011); client still on v1
     doc: docs/ledgerly/prs/pr-011-suggested-credit-v2-route.md
+    pr: PR-011
     activity: |
       2026-07-06 Backend: PR-007 shipped v1 and planned a capped version instead of changing v1
       2026-08-03 Backend: opened PR-011; QA reviewed the route tests
@@ -107,6 +111,7 @@ tasks:
       Follow-ups: "Migrate suggested-credit client to v2" (Queued).
     external_notes: Done, red by design until the client moves to v2
     doc: docs/ledgerly/prs/pr-012-suggested-credit-contract-test.md
+    pr: PR-012
     activity: |
       2026-08-03 QA: reviewed PR-011 and queued a client contract test
       2026-08-05 QA: opened PR-012; Backend reviewed and asked that nobody weaken it
@@ -142,6 +147,7 @@ tasks:
       Affects: the SuggestedCredit panel (Frontend), the contract test (QA).
     external_notes: Queued, draft branch backend/suggested-credit-client-v2 (7d9a991)
     doc: docs/ledgerly/prs/branch-backend-suggested-credit-client-v2.md
+    pr: backend/suggested-credit-client-v2
     activity: |
       2026-08-05 QA: contract test merged (PR-012); red until the client moves to v2
       2026-08-20 Backend: pushed draft branch backend/suggested-credit-client-v2 (7d9a991)
@@ -160,6 +166,7 @@ tasks:
       Follow-ups: "Overdue and Needs review filters do nothing" (Queued), "Regression test for list filters" (Queued).
     external_notes: Done, shipped in PR-006; known filter bug tracked separately
     doc: docs/ledgerly/prs/pr-006-filter-pills-disputes.md
+    pr: PR-006
     activity: |
       2026-06-22 Frontend: PR-005 added the Invoices list that reads ?status=
       2026-06-29 Frontend: opened PR-006; Backend reviewed layout and the active pill
@@ -211,6 +218,7 @@ tasks:
       Follow-ups: "Contrast audit" (Done), "Contrast token update" (For review).
     external_notes: Done, 7 known failures feed the token update
     doc: docs/ledgerly/prs/pr-010-a11y-checks.md
+    pr: PR-010
     activity: |
       2026-07-27 QA: opened PR-010 with Designer; Frontend reviewed and confirmed the warning badges are faint
       2026-07-27 QA: merged as 40176a0; 7 failed, 83 passed
@@ -246,6 +254,7 @@ tasks:
       Review needed from: Designer before merge.
     external_notes: For review, branch designer/contrast-tokens (a556394); 1 dark-theme failure left
     doc: docs/ledgerly/prs/branch-designer-contrast-tokens.md
+    pr: designer/contrast-tokens
     activity: |
       2026-07-28 Designer: audit proposed the four light-theme values
       2026-08-19 Designer: pushed designer/contrast-tokens (a556394); a11y 1 failed, 89 passed
@@ -262,6 +271,7 @@ tasks:
       Done when: the donut slices use the same values as --danger, --warning, and --indigo in both themes.
     external_notes: Queued, follows the contrast token update
     doc: docs/ledgerly/prs/pr-008-dashboard.md
+    pr: PR-008
     activity: |
       2026-07-13 Frontend: PR-008 merged with hex donut colors; Designer asked for tokens in review
       2026-08-19 Designer: noted on designer/contrast-tokens that the donut still uses the old hex values
@@ -280,6 +290,7 @@ tasks:
       Follow-ups: "Finish dispute resolution" (Queued).
     external_notes: Done, scaffold merged (PR-013); resolve route returns 501
     doc: docs/ledgerly/prs/pr-013-resolve-scaffold.md
+    pr: PR-013
     activity: |
       2026-08-10 Backend: opened PR-013; Frontend reviewed the disabled panel
       2026-08-10 Frontend: asked that the reviewer note persist when it ships; Backend agreed
@@ -297,6 +308,7 @@ tasks:
       Affects: the dispute detail page (Frontend).
     external_notes: Queued, scaffold in place; nothing persists yet
     doc: docs/ledgerly/prs/pr-013-resolve-scaffold.md
+    pr: PR-013
     activity: |
       2026-08-10 Backend: scaffold merged (PR-013); route returns 501
       2026-08-10 Frontend: reviewer note must persist when resolution ships
@@ -313,6 +325,7 @@ tasks:
       Next: finish the failure states, then hand the spec to Frontend and Backend.
     external_notes: In progress, spec drafted; bounced-email states open
     doc: docs/ledgerly/prs/pr-004-collections-prd.md
+    pr: PR-004
     activity: |
       2026-06-15 PM: PRD merged in PR-004 with FR-9 to FR-11
       2026-07-20 PM: reviewed PR-009; the Nudge endpoint acknowledges and persists nothing
@@ -331,6 +344,7 @@ tasks:
       Follow-ups: none.
     external_notes: Done, 14 extra accounts verified (PR-015)
     doc: docs/ledgerly/prs/pr-015-extra-accounts.md
+    pr: PR-015
     activity: |
       2026-08-21 Backend: opened PR-015 with fourteen extra accounts; QA reviewed
       2026-08-21 QA: counts stable across reseeds; both extra overdue accounts show on Collections

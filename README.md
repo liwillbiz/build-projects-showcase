@@ -8,8 +8,9 @@ Ledgerly doubles as a showcase for Grok Build Projects. Five team roles built it
 
 1. Create a Project with this repo.
 2. The first coordinator to read `AGENTS.md` seeds the Project once (`seed-project`): docs go to `docs/ledgerly/` and `docs/team/` in the Project store, and 18 tasks go to the tracker.
-3. Invite two to four people. Each claims a role ("I'm the Designer") to take a persona (`claim-persona`).
-4. Play a scenario from `docs/ledgerly/start-here.md`, and ask the questions in `docs/team/demo-questions.md`.
+3. Optional: the seeding member gets one yes/no question about creating real GitHub pull requests for the history in their own copy of this repo. On yes, task and Library PR links open real diffs: PR-002 to PR-015 show as merged into a separate `showcase/history` branch, and the two open branches as open PRs into `main`. The default is no: nothing is written to GitHub and the Library PR pages work as before. Copies made from a template lack the history, so the PRs can't be created there.
+4. Invite two to four people. Each claims a role ("I'm the Designer") to take a persona (`claim-persona`).
+5. Play a scenario from `docs/ledgerly/start-here.md`, and ask the questions in `docs/team/demo-questions.md`.
 
 No Linear, plugins, MCP servers, or extra environment setup.
 

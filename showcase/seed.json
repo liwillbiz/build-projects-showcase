@@ -1,5 +1,5 @@
 {
-  "seed_version": 3,
+  "seed_version": 4,
   "marker": "docs/ledgerly/.seed.json",
   "lock": "docs/ledgerly/.seed.lock",
   "lock_ttl_minutes": 10,
@@ -20,5 +20,12 @@
     "frontend": "persona:frontend",
     "backend": "persona:backend",
     "qa": "persona:qa"
+  },
+  "github_prs": {
+    "default": "off",
+    "script": "showcase/github-prs.mjs",
+    "base_branch": "showcase/history",
+    "bundle": "showcase/open-branches.bundle",
+    "procedure": ".cursor/skills/seed-project/github-prs.md"
   }
 }

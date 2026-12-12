@@ -16,7 +16,7 @@ Fictional billing ops app for Fieldnote Workspace. Operator Avery Quinn. No auth
 
 This repo seeds a Grok Build Project with a five-role team's shared history. In a Project:
 
-> Read `docs/ledgerly/.seed.json` in the Project store. If it is missing, run `seed-project`. If it exists, skip seeding and run `claim-persona` for this member if they have not claimed one. For questions about the team's work, use `ask-the-team`.
+> Read `docs/ledgerly/.seed.json` in the Project store. If it is missing, run `seed-project`. If it exists, skip seeding and run `claim-persona` for this member if they have not claimed one. For questions about the team's work, use `ask-the-team`. Create GitHub pull requests for the history only after the seeding member explicitly says yes to `seed-project`'s one question; with no answer, create none.
 
 | Role | Focus | Label |
 | --- | --- | --- |
@@ -64,6 +64,6 @@ Do not loosen or skip a test to make the suite green.
 | `.cursor/skills/add-dashboard-widget/` | Add an on-brand KPI card or panel |
 | `.cursor/skills/draft-collection-email/` | Draft a dunning or dispute email from seed data |
 | `.cursor/skills/write-prisma-query/` | Invoice, dispute, and customer queries against the seed |
-| `.cursor/skills/seed-project/` | Seed the Project store and tracker from `showcase/`, once |
+| `.cursor/skills/seed-project/` | Seed the Project store and tracker from `showcase/`, once; optionally mirror the history as GitHub PRs |
 | `.cursor/skills/claim-persona/` | Take, switch, or release a persona |
 | `.cursor/skills/ask-the-team/` | Answer from shared history, or route to the owner's coordinator |
