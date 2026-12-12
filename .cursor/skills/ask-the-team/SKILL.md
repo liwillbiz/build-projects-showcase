@@ -25,6 +25,13 @@ Other roles' `notes.md` and `open-threads.md` are **not** shared history. Don't 
 
 The question needs the owner when it is about intent, timing, a pending decision, or anything that only appears in someone's `notes.md`. Find the owning role in `ownership.md`, then the roster row.
 
+### Owner claimed by this member
+
+The owning role's roster row names your member (the asker), so your coordinator answers directly as that role. Don't route, message another coordinator, or create a `question` task.
+
+1. Read `docs/team/<role>/notes.md` and `decisions.md`. If they answer it, reply and say you're speaking as `<Role>`. If not, or if it needs a decision, ask your member.
+2. Log one row in `docs/team/<role>/open-threads.md` with status `Answered` (today's date, asker, question, answer). If it's a decision, add a row to `decisions.md`.
+
 ### Owner claimed by another member (preferred path)
 
 1. Log a row in `docs/team/<role>/open-threads.md`: today's date, the asker (member and role), the question, the scenario, a related task, status `Waiting`.
@@ -57,7 +64,7 @@ Tell your member the answer will land in that thread and on the task.
 
 ## 3. Answering a routed question
 
-When another coordinator sends you a question for a role your member holds:
+When another coordinator sends you a question for a role your member holds (if it is a role swap notice, it is not a question: tell your member what changed and set the thread row to `Seen`, as `claim-persona` **Swap** step 4 says):
 
 1. Read `docs/team/<role>/notes.md` and `decisions.md`. If they answer it, reply. If not, or if it needs a decision, ask your member first.
 2. Write the answer in the thread row (status `Answered`). If it's a decision, add a row to `decisions.md`.
