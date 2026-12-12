@@ -29,12 +29,12 @@ Every seeded task is complete when you open it: the description has the outcome,
 
 Each scenario is a change in one area that affects other people's areas.
 
-| Scenario | The change | Who it pulls in |
-| --- | --- | --- |
-| [A. Catalog price change](scenarios/a-catalog-price-change.md) | Change the Scale price | PM, then backend, frontend, QA |
-| [B. Suggested credit v1 to v2](scenarios/b-suggested-credit-v2.md) | Move the client to the capped v2 API | Backend, then frontend, QA |
-| [C. Shared FilterPills](scenarios/c-shared-filter-pills.md) | Fix the Overdue and Needs review filters | Frontend, then backend, QA |
-| [D. Contrast tokens](scenarios/d-contrast-tokens.md) | Make every status color pass 4.5:1 | Designer, then Frontend, QA |
+| Scenario | The change | Who makes the change | Then affects |
+| --- | --- | --- | --- |
+| [A. Catalog price change](scenarios/a-catalog-price-change.md) | Change the Scale price | PM | Backend, Frontend, QA |
+| [B. Suggested credit v1 to v2](scenarios/b-suggested-credit-v2.md) | Move the client to the capped v2 API | Backend | Frontend, QA |
+| [C. Shared FilterPills](scenarios/c-shared-filter-pills.md) | Fix the Overdue and Needs review filters | Frontend | Backend, QA |
+| [D. Contrast tokens](scenarios/d-contrast-tokens.md) | Make every text color pass 4.5:1 | Designer | Frontend, QA |
 
 There is also an optional scenario E: finish dispute resolution (see the "Finish dispute resolution" task).
 

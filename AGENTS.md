@@ -26,7 +26,7 @@ This repo seeds a Grok Build Project with a five-role team's shared history. In 
 | Backend | Schema, seed, APIs, dispute credit | `persona:backend` |
 | QA | Tests and release checks | `persona:qa` |
 
-The seed lives in `showcase/` (`node showcase/check.mjs` validates it). Product work follows the rest of this file.
+The seed lives in `showcase/` (`node showcase/check.mjs` validates it). `showcase/canvases/` holds optional presenter views that the seed does not create yet; they are never a source for `ask-the-team`. Product work follows the rest of this file.
 
 Catalog prices are fixed: Starter **$49**, Growth **$99**, Scale **$249** (`lib/plans.ts`). Never invent a fourth price, live ARR, or a real customer name.
 

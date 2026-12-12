@@ -24,7 +24,7 @@ const SCENARIOS = [
   ["A. Catalog price change", "Change the Scale price", "PM", "Backend, Frontend, QA"],
   ["B. Suggested credit v1 to v2", "Move the client to the capped v2 API", "Backend", "Frontend, QA"],
   ["C. Shared FilterPills", "Fix the Overdue and Needs review filters", "Frontend", "Backend, QA"],
-  ["D. Contrast tokens", "Make every status color pass 4.5:1", "Designer", "Frontend, QA"],
+  ["D. Contrast tokens", "Make every text color pass 4.5:1", "Designer", "Frontend, QA"],
 ];
 
 const PATHS = [

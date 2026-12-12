@@ -19,7 +19,7 @@ type Role = "PM" | "Designer" | "Frontend" | "Backend" | "QA";
 type RowTone = "success" | "danger" | "warning" | "info" | "neutral";
 
 type GraphNode = { id: string; role: Role; lines: string[]; start?: boolean };
-type GraphEdge = { from: string; to: string; dashed?: boolean; label?: string };
+type GraphEdge = { from: string; to: string; dashed?: boolean; label?: string; undirected?: boolean };
 
 type Scenario = {
   key: string;
@@ -110,7 +110,7 @@ const SCENARIOS: Scenario[] = [
         expected:
           "The dispute credit cap on dsp_1043, dashboard MRR, and the Settings catalog card all move with the catalog. Price copy follows on its own since PR-014. Stored seed credits change only after a db reset. tests/plans.test.ts fails until updated in the same change.",
         sources:
-          "Scenario A impact table. PR-003 defb911 (Backend). PR-014 654ce30 (Frontend).",
+          "Scenario A impact table. PR-003 defb911 (Backend). PR-009 3a5fac7, PR-014 654ce30 (Frontend).",
       },
       {
         route: "PM",
@@ -232,10 +232,10 @@ const SCENARIOS: Scenario[] = [
       edges: [
         { from: "pills", to: "inv", label: "?state=OVERDUE" },
         { from: "pills", to: "dsp", label: "?state=NEEDS_REVIEW" },
-        { from: "inv", to: "invapi", dashed: true, label: "same key as" },
-        { from: "dsp", to: "dspapi", dashed: true, label: "same key as" },
-        { from: "search", to: "inv", dashed: true, label: "same key as" },
-        { from: "pills", to: "test", dashed: true, label: "nothing caught it" },
+        { from: "inv", to: "invapi", dashed: true, undirected: true, label: "same key as" },
+        { from: "dsp", to: "dspapi", dashed: true, undirected: true, label: "same key as" },
+        { from: "search", to: "inv", dashed: true, undirected: true, label: "same key as" },
+        { from: "pills", to: "test", dashed: true, undirected: true, label: "nothing caught it" },
       ],
     },
     impactTitle: "",
@@ -257,7 +257,7 @@ const SCENARIOS: Scenario[] = [
     ],
     tasks: [
       { task: "Shared FilterPills and Disputes list (PR-006)", state: "Done", tone: "success" },
-      { task: "Overdue and Needs review filters do nothing", state: "Queued (frontend)", tone: "neutral" },
+      { task: "Overdue and Needs review filters do nothing", state: "Queued (Frontend)", tone: "neutral" },
       { task: "Regression test for list filters", state: "Queued (QA)", tone: "neutral" },
     ],
     askAs: "PM, Designer, Backend, or QA",
@@ -274,7 +274,7 @@ const SCENARIOS: Scenario[] = [
         prompt: "Should the filter fix change FilterPills or the pages and APIs?",
         expected:
           "Fix FilterPills only: params.set(\"status\", ...). The pages, both APIs, and the header search already read status. QA's regression test for both lists lands in the same change.",
-        sources: "Frontend working notes (Frontend). QA working notes (QA).",
+        sources: "Frontend working notes (Frontend).",
       },
     ],
   },
@@ -505,7 +505,7 @@ function Graph({ nodes, edges }: { nodes: GraphNode[]; edges: GraphEdge[] }) {
               stroke={t.text.tertiary}
               strokeWidth={1.25}
               strokeDasharray={edge.dashed ? "5 4" : undefined}
-              markerEnd="url(#arrow)"
+              markerEnd={edge.undirected ? undefined : "url(#arrow)"}
             />
             {edge.label ? (
               <text
