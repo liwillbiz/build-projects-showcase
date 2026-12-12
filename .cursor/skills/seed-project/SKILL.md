@@ -15,6 +15,7 @@ Read `docs/ledgerly/.seed.json`.
 
 - Present, and its `seed_version` equals `showcase/seed.json` `seed_version`: stop. Say "Already seeded on <seeded_at> by <seeded_by_member>" and go to `claim-persona` if this member has no role. If `github_prs.mode` is `creating`, a GitHub PR run stopped partway: finish it with step 7 first.
 - Present but older: run steps 2–6 as an **upgrade** (see Upgrade rules).
+- Present but newer than the repo's: don't downgrade. Say the repo is behind the Project and stop.
 - Missing: continue.
 
 ## 2. Take the lock
@@ -72,7 +73,7 @@ Write `docs/ledgerly/.seed.json`:
 
 ```json
 {
-  "seed_version": 4,
+  "seed_version": 5,
   "seeded_at": "<ISO time>",
   "seeded_by_member": "<member name>",
   "seeded_by_member_id": "<member id>",
@@ -104,8 +105,10 @@ When the marker is older than `showcase/seed.json`:
 - **Shared team docs:** In `docs/team/`, overwrite `profile.md` (preserving any transferred `**Claimed by:**`), `decisions.md`, `ownership.md`, `how-we-work.md`, and `demo-questions.md` only if nobody has edited them since the last seed. Never overwrite `notes.md` or `open-threads.md` with empty templates.
 - **Labels and tasks:** Create any missing labels from `showcase/tasks.yaml`. If the legacy `persona:design` label exists in the tracker, migrate every task carrying `persona:design` to `persona:designer` (preserving other labels, owners, and statuses), and remove or retire the unused `persona:design` label. Match seeded tasks by `internal_notes` of `seed_id: <seed_id>` (or v1 first notes line `seed_id: <seed_id>`). Update `title`, `labels`, `description` (with the Activity section), `external_notes`, `links` (the `doc` link), and `internal_notes` (`seed_id: <seed_id>` only). Never change an owner, and never change a status a member has changed.
 - If a member edited a task's description since the last seed, keep their text and append any missing Activity entries.
-- **v3 to v4 (optional GitHub PRs):** Tasks gain an optional `pr` field. It changes nothing in the tracker unless `github_prs.mode` is `done`. If the marker has no `github_prs`, run step 7 once after the upgrade: one question, default no. If `mode` is `done`, overwriting `docs/ledgerly/**` drops the GitHub links, so run `node showcase/github-prs.mjs link --store <root> --apply` again, and add the GitHub link to any task that newly has a `pr`. Never re-ask a member who already answered, and never create PRs on upgrade without a yes.
-- Update the marker's `seed_version` to `4` and add `upgraded_at`. Keep `github_prs` as it is.
+- **v3 to v4 (optional GitHub PRs):** Tasks gain an optional `pr` field. If the marker has no `github_prs`, run step 7 once after the upgrade: one question, default no. Never re-ask a member who already answered, and never create PRs on upgrade without a yes. The `mode: done` case is handled by the GitHub links rule below.
+- **v4 to v5 (scenario E dropped):** The Library and team docs lose their scenario E references, and the scaffold task loses its scenario label; the normal overwrite and label update cover those. Two removals need the tracker. First, for any seeded task whose `internal_notes` `seed_id` is no longer in `showcase/tasks.yaml`, cancel it if it is still `queued`, even when `claim-persona` has assigned it an owner. If a member moved it past `queued`, or it is `done`, leave it and tell the coordinator. Never delete it. Second, remove any tracker label that starts with `scenario:` and is not in `showcase/tasks.yaml` `labels` from every task, then retire the label. Keep the scaffold task, which stays as done history. If `github_prs.mode` is `done`, the scaffold PR's mirror body still names the removed task: take the PR-013 `body` from `node showcase/github-prs.mjs plan` and update that PR with ManagePullRequest `update_pr` (`pr_url`, `body`), then unsubscribe from it as in `github-prs.md` step 4.
+- **GitHub links, after every upgrade:** Overwriting `docs/ledgerly/**` and updating tracker links drops the GitHub links, so when `github_prs.mode` is `done`, repeat `github-prs.md` step 5 before you write the marker: add the `prs[pr].url` pull request link to every task that has a `pr` (this includes tasks that newly have one), then run `node showcase/github-prs.mjs link --store <root> --apply`. Run it once, after all other rules have written their pages. It only changes what is missing, so it is safe on a Project that never lost a link. When `mode` is `off`, skip it; when `mode` is `creating`, finish step 7 first.
+- Update the marker's `seed_version` to `5` and add `upgraded_at`. Keep `github_prs` as it is.
 
 ## Checks
 

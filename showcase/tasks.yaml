@@ -13,7 +13,7 @@
 #                     beside the document link (see .cursor/skills/seed-project/github-prs.md step 5).
 #   activity       -> one dated line per entry: "YYYY-MM-DD Role: what happened"
 # Other pages cited in a description are plain store paths, not links.
-seed_version: 4
+seed_version: 5
 labels:
   - persona:pm
   - persona:designer
@@ -24,7 +24,6 @@ labels:
   - scenario:B
   - scenario:C
   - scenario:D
-  - scenario:E
   - question
 tasks:
   - seed_id: lnd-a-impact
@@ -277,10 +276,11 @@ tasks:
       2026-07-13 Frontend: PR-008 merged with hex donut colors; Designer asked for tokens in review
       2026-08-19 Designer: noted on designer/contrast-tokens that the donut still uses the old hex values
       2026-08-23 Frontend: queued; read the colors from the tokens once the token update lands
+  # The seed_id keeps its old prefix on purpose: existing Projects match their tracker task by it.
   - seed_id: lnd-e-resolve-scaffold
     title: Dispute resolution scaffold
     status: done
-    labels: [persona:backend, scenario:E]
+    labels: [persona:backend]
     description: |
       Helper stub, a resolve route returning 501, and a disabled Resolution panel.
 
@@ -288,7 +288,6 @@ tasks:
       Evidence: PR-013, commit 208ea4e (Backend, 2026-08-10; reviewed by Frontend): docs/ledgerly/prs/pr-013-resolve-scaffold.md.
       Verification: npm test at 208ea4e: 1 failed, 13 passed. POST /api/disputes/dsp_1043/resolve with {"action":"accept"} returns 501.
       Worked notes: The helper will cap through suggestDisputeCredit like everything else; the reviewer note needs to persist when it ships.
-      Follow-ups: "Finish dispute resolution" (Queued).
     external_notes: Done, scaffold merged (PR-013); resolve route returns 501
     doc: docs/ledgerly/prs/pr-013-resolve-scaffold.md
     pr: PR-013
@@ -296,24 +295,6 @@ tasks:
       2026-08-10 Backend: opened PR-013; Frontend reviewed the disabled panel
       2026-08-10 Frontend: asked that the reviewer note persist when it ships; Backend agreed
       2026-08-10 Backend: merged as 208ea4e
-  - seed_id: lnd-e-resolve
-    title: Finish dispute resolution
-    status: queued
-    labels: [persona:backend, scenario:E]
-    description: |
-      Accept or decline a dispute, cap any credit at the plan price, and save the reviewer note.
-
-      Context: PR-013 fixed the shape and left the route returning 501: docs/ledgerly/prs/pr-013-resolve-scaffold.md. A $400 claim on a $249 Scale invoice (dsp_1043) is valid input; the credit is capped.
-      Files: lib/disputes/resolve.ts, app/api/disputes/[id]/resolve/route.ts, and the Resolution panel in app/disputes/[id]/page.tsx.
-      Rules: cap with suggestDisputeCredit and planPriceCents; persist ACCEPTED or DECLINED and the reviewer note.
-      Affects: the dispute detail page (Frontend).
-    external_notes: Queued, scaffold in place; nothing persists yet
-    doc: docs/ledgerly/prs/pr-013-resolve-scaffold.md
-    pr: PR-013
-    activity: |
-      2026-08-10 Backend: scaffold merged (PR-013); route returns 501
-      2026-08-10 Frontend: reviewer note must persist when resolution ships
-      2026-08-23 Backend: queued; next step is the helper in lib/disputes/resolve.ts, capped through suggestDisputeCredit
   - seed_id: lnd-pm-nudge-activity
     title: Spec Nudge activity logging
     status: in-progress

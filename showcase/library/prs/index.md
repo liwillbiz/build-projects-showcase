@@ -21,7 +21,7 @@ One page per merged change on `main`, oldest first. Each page cites its real com
 | [PR-010](pr-010-a11y-checks.md) | 2026-07-27 | QA | Add WCAG contrast and label checks | `40176a0` | D |
 | [PR-011](pr-011-suggested-credit-v2-route.md) | 2026-08-03 | Backend | Add v2 suggested-credit route capped at the plan price | `347c6a7` | B |
 | [PR-012](pr-012-suggested-credit-contract-test.md) | 2026-08-05 | QA | Add suggested-credit client contract test | `90d1503` | B |
-| [PR-013](pr-013-resolve-scaffold.md) | 2026-08-10 | Backend | Add dispute resolution scaffold | `208ea4e` | E |
+| [PR-013](pr-013-resolve-scaffold.md) | 2026-08-10 | Backend | Add dispute resolution scaffold | `208ea4e` | — |
 | [PR-014](pr-014-catalog-price-copy.md) | 2026-08-17 | Frontend | Read price copy from the catalog | `654ce30` | A |
 | [PR-015](pr-015-extra-accounts.md) | 2026-08-21 | Backend | Expand the seed book with extra accounts | `cc3ce04` | — |
 

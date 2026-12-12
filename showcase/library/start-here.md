@@ -36,8 +36,6 @@ Each scenario is a change in one area that affects other people's areas.
 | [C. Shared FilterPills](scenarios/c-shared-filter-pills.md) | Fix the Overdue and Needs review filters | Frontend, then backend, QA |
 | [D. Contrast tokens](scenarios/d-contrast-tokens.md) | Make every status color pass 4.5:1 | Designer, then Frontend, QA |
 
-There is also an optional scenario E: finish dispute resolution (see the "Finish dispute resolution" task).
-
 ## 3. Ask the team
 
 Ask your coordinator anything about the team's work. If the shared history answers the question, you get the answer with citations. If only the owner would know, for example their intent, timing, or a decision they haven't published, the question goes to the owner's coordinator and the answer comes back attributed to them.

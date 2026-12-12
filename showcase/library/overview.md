@@ -71,6 +71,5 @@ Each row has a page in `docs/ledgerly/prs/`.
 | Overdue and Needs review filters do nothing | C | Queued |
 | Contrast token update | D | For review on `designer/contrast-tokens` (light theme only) |
 | Donut colors from tokens | D | Queued |
-| Finish dispute resolution | E | Queued |
 
 Two test results are expected to fail today. `tests/suggested-credit-api.test.ts` fails until the client moves to v2, and `npm run test:a11y` reports 7 contrast failures.
