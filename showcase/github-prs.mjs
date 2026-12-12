@@ -174,6 +174,7 @@ export function buildPlan() {
       "",
       `- Author: ${fm.author}`,
       `- Head: \`${fm.short_sha}\` on top of ${basePr} (\`${baseShort}\`)`,
+      `- Base: \`${BASE}\`, the mirror branch. Merging here does not change \`main\`.`,
       `- Library page: \`docs/ledgerly/prs/${page.name}\``,
       ...taskLine(fm.branch),
       "",
@@ -192,7 +193,7 @@ export function buildPlan() {
       page: `docs/ledgerly/prs/${page.name}`,
       head_branch: fm.branch,
       head_sha: fm.head_sha,
-      base_branch: "main",
+      base_branch: BASE,
       base_sha: baseSha,
       draft: fm.status === "Draft",
       title: safeText(`${fm.branch}: ${capitalize(fm.title.replace(/^Draft: /, ""))}`),
@@ -252,10 +253,14 @@ function preflight(plan, offline) {
   return blockers;
 }
 
-// showcase/history may only ever point at a showcase commit.
+// showcase/history may point at a showcase commit, or past the last one once a member merges an open PR into it.
 function checkBaseTip(plan, tip) {
+  if (!tip) return;
   const chain = [plan.root.sha, ...plan.steps.filter((s) => s.kind === "merged").map((s) => s.head_sha)];
-  if (tip && !chain.includes(tip)) throw new Error(`${BASE} is at ${tip.slice(0, 7)}, which is not a showcase commit. Someone moved it; not touching it.`);
+  if (chain.includes(tip)) return;
+  if (!hasCommit(tip)) tryGit("fetch", "--quiet", remote, `+refs/heads/${BASE}:refs/showcase-remote/history`);
+  if (isAncestor(chain.at(-1), tip)) return;
+  throw new Error(`${BASE} is at ${tip.slice(0, 7)}, which is neither a showcase commit nor after the last one. Someone moved it; not touching it.`);
 }
 
 function findStep(plan, id) {
@@ -309,13 +314,11 @@ function cmdPush() {
   const heads = remoteHeads();
   checkBaseTip(plan, heads[BASE]);
   ensureLocal(step.head_sha);
-  if (step.kind === "merged") {
-    if (!heads[BASE]) {
-      if (step !== plan.steps[0]) throw new Error(`${BASE} is missing on ${remote}. Start with ${plan.steps[0].id}.`);
-      pushRef(step.base_sha, BASE);
-    } else if (!isAncestor(step.base_sha, heads[BASE])) {
-      throw new Error(`${BASE} is at ${heads[BASE].slice(0, 7)}, expected ${step.base_sha.slice(0, 7)} or later before ${step.id}. Finish the earlier steps first.`);
-    }
+  if (!heads[BASE]) {
+    if (step !== plan.steps[0]) throw new Error(`${BASE} is missing on ${remote}. Start with ${plan.steps[0].id}.`);
+    pushRef(step.base_sha, BASE);
+  } else if (!isAncestor(step.base_sha, heads[BASE])) {
+    throw new Error(`${BASE} is at ${heads[BASE].slice(0, 7)}, expected ${step.base_sha.slice(0, 7)} or later before ${step.id}. Finish the earlier steps first.`);
   }
   const current = heads[step.head_branch];
   if (current === step.head_sha) console.log(`${step.head_branch} already at ${step.head_sha.slice(0, 7)}`);

@@ -205,9 +205,10 @@ for (const step of plan.steps) {
     if (step.base_sha !== expectedBase) fail(`github-prs ${step.id}: base ${step.base_sha.slice(0, 7)} should be ${expectedBase.slice(0, 7)}`);
     if (!shallow && git("rev-parse", `${step.head_sha}^`).trim() !== step.base_sha) fail(`github-prs ${step.id}: base is not the commit's parent`);
     expectedBase = step.head_sha;
-  } else if (step.base_branch !== "main" || step.draft !== (step.id.startsWith("backend/"))) {
-    fail(`github-prs ${step.id}: open branches target main, and only the backend draft is a draft`);
+  } else if (step.base_branch !== seedConfig.github_prs.base_branch || step.draft !== step.id.startsWith("backend/")) {
+    fail(`github-prs ${step.id}: open branches target ${seedConfig.github_prs.base_branch}, and only the backend draft is a draft`);
   }
+  if (step.base_branch === "main") fail(`github-prs ${step.id}: no mirrored PR may target main`);
 }
 for (const t of parsed) {
   if (t.pr && !planIds.has(t.pr)) fail(`tasks.yaml ${t.seed_id}: pr ${t.pr} is not a mirrored PR or open branch`);

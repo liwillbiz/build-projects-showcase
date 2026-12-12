@@ -90,7 +90,7 @@ Tell the member, in two or three sentences, what was seeded and where to start: 
 
 ## 7. Optional: GitHub PRs
 
-Ask the seeding member one yes/no question: also create real GitHub pull requests for the history in this Project's repo? The default is no. Follow `github-prs.md` in this folder. Only an explicit yes creates anything. Any other outcome leaves `"github_prs": { "mode": "off" }` and changes nothing else.
+Ask the seeding member one yes/no question: also create real GitHub pull requests for the history in this Project's repo? The default is no. All of them target a separate `showcase/history` branch, never `main`. Follow `github-prs.md` in this folder. Only an explicit yes creates anything. Any other outcome leaves `"github_prs": { "mode": "off" }` and changes nothing else.
 
 Then run `claim-persona` for the member.
 
