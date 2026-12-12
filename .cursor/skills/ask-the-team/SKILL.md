@@ -64,7 +64,7 @@ Tell your member the answer will land in that thread and on the task.
 
 ## 3. Answering a routed question
 
-When another coordinator sends you a question for a role your member holds (if it is a role swap request, follow `claim-persona` **Swap** instead):
+When another coordinator sends you a question for a role your member holds (if it is a role swap notice, it is not a question: tell your member what changed and set the thread row to `Seen`, as `claim-persona` **Swap** step 4 says):
 
 1. Read `docs/team/<role>/notes.md` and `decisions.md`. If they answer it, reply. If not, or if it needs a decision, ask your member first.
 2. Write the answer in the thread row (status `Answered`). If it's a decision, add a row to `decisions.md`.
