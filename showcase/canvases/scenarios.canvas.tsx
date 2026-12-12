@@ -1,4 +1,5 @@
 import {
+  Button,
   Callout,
   Divider,
   H1,
@@ -10,6 +11,7 @@ import {
   Text,
   computeDAGLayout,
   useCanvasState,
+  useState,
   useHostTheme,
 } from "cursor/canvas";
 
@@ -36,7 +38,7 @@ type Scenario = {
   decision?: { lead: string; options: string[]; close: string };
   history: string[];
   tasks: { task: string; state: string; tone: RowTone }[];
-  ask: { to: string; question: string }[];
+  prompts: { from: string; prompt: string; expected: string; sources: string }[];
 };
 
 const SCENARIOS: Scenario[] = [
@@ -99,9 +101,22 @@ const SCENARIOS: Scenario[] = [
       { task: "Read price copy from the catalog (PR-014)", state: "Done", tone: "success" },
       { task: "Decide: change the Scale price?", state: "Queued (PM)", tone: "neutral" },
     ],
-    ask: [
-      { to: "History", question: "What breaks if we change the Scale price?" },
-      { to: "Routed to PM", question: "Can we move Scale to $299 this quarter?" },
+    prompts: [
+      {
+        from: "Answered from history",
+        prompt: "What breaks if we change the Scale price?",
+        expected:
+          "The dispute credit cap on dsp_1043, dashboard MRR, and the Settings catalog card all move with the catalog. Price copy follows on its own since PR-014. Stored seed credits change only after a db reset. tests/plans.test.ts fails until updated in the same change.",
+        sources:
+          "Scenario A impact table. PR-003 defb911 (Backend). PR-014 654ce30 (Frontend).",
+      },
+      {
+        from: "Routed to PM",
+        prompt: "Can we move Scale to $299 this quarter?",
+        expected:
+          "No. Catalog prices are frozen through the end of the fiscal year. Finance owns any exception, and PM cannot approve a price change alone.",
+        sources: "PM working notes (PM). Not a published decision.",
+      },
     ],
   },
   {
@@ -166,10 +181,29 @@ const SCENARIOS: Scenario[] = [
       { task: "Triage dsp_1043", state: "Done", tone: "success" },
       { task: "Migrate suggested-credit client to v2", state: "Queued", tone: "neutral" },
     ],
-    ask: [
-      { to: "History", question: "Why does dsp_1043 show $400 when the stored credit is $249?" },
-      { to: "Routed to Backend", question: "Can we delete the v1 suggested-credit route now?" },
-      { to: "Routed to QA", question: "Is the red contract test blocking the release?" },
+    prompts: [
+      {
+        from: "Answered from history",
+        prompt: "Why does dsp_1043 show $400 when the stored credit is $249?",
+        expected:
+          "It is not a data bug. The seed stores the capped $249. The panel still calls v1, which returns the raw $400 claim. v2 returns $249. The fix is moving the client to v2.",
+        sources:
+          "Triage dsp_1043 task (Backend). ADR 0002. PR-007 888e36d, PR-011 347c6a7 (Backend). PR-012 90d1503 (QA).",
+      },
+      {
+        from: "Routed to Backend",
+        prompt: "Can we delete the v1 suggested-credit route now?",
+        expected:
+          "No. v1 stays until the month-end export moves off it, target 2026-09-30. Moving the client to v2 is fine now. Deleting the route is not.",
+        sources: "Backend working notes (Backend).",
+      },
+      {
+        from: "Routed to QA",
+        prompt: "Is the red contract test blocking the release?",
+        expected:
+          "Not yet. It is a known failure and does not block a release until the client migration merges. After that, it gates every release.",
+        sources: "QA working notes (QA). PR-012 90d1503.",
+      },
     ],
   },
   {
@@ -223,9 +257,21 @@ const SCENARIOS: Scenario[] = [
       { task: "Overdue and Needs review filters do nothing", state: "Queued (frontend)", tone: "neutral" },
       { task: "Regression test for list filters", state: "Queued (QA)", tone: "neutral" },
     ],
-    ask: [
-      { to: "History", question: "Which commit broke the Overdue filter, and why wasn't it caught?" },
-      { to: "Routed to Frontend", question: "Should the filter fix change FilterPills or the pages and APIs?" },
+    prompts: [
+      {
+        from: "Answered from history",
+        prompt: "Which commit broke the Overdue filter, and why wasn't it caught?",
+        expected:
+          "PR-006, commit b323737, merged 2026-06-29. FilterPills writes ?state= but the pages and APIs read ?status=. Review checked layout and the active state, not the query string, and no test covers list filtering.",
+        sources: "PR-006 b323737 (Frontend, reviewed by Backend). Scenario C history.",
+      },
+      {
+        from: "Routed to Frontend",
+        prompt: "Should the filter fix change FilterPills or the pages and APIs?",
+        expected:
+          "Fix FilterPills only: params.set(\"status\", ...). The pages, both APIs, and the header search already read status. QA's regression test for both lists lands in the same change.",
+        sources: "Frontend working notes (Frontend). QA working notes (QA).",
+      },
     ],
   },
   {
@@ -282,9 +328,22 @@ const SCENARIOS: Scenario[] = [
       },
       { task: "Donut colors from tokens", state: "Queued (Frontend)", tone: "neutral" },
     ],
-    ask: [
-      { to: "History", question: "Which color pairs fail contrast, and by how much?" },
-      { to: "Routed to Designer", question: "Can we merge the contrast-token branch now?" },
+    prompts: [
+      {
+        from: "Answered from history",
+        prompt: "Which color pairs fail contrast, and by how much?",
+        expected:
+          "Seven pairs fail 4.5:1: six in the light theme and one in the dark theme. The worst is light warning on warning-soft at 2.86:1. The designer branch fixes the light pairs, so one dark-theme pair still fails: danger on danger-soft at 3.62:1.",
+        sources:
+          "Contrast audit (Designer). PR-010 40176a0 (QA). Branch designer/contrast-tokens a556394.",
+      },
+      {
+        from: "Routed to Designer",
+        prompt: "Can we merge the contrast-token branch now?",
+        expected:
+          "Not yet. The branch is held until the dark danger pair also passes, so both themes ship in one change. The donut colors must move to tokens in the same release.",
+        sources: "Designer working notes (Designer).",
+      },
     ],
   },
 ];
@@ -324,6 +383,40 @@ function OrderedList({ items }: { items: string[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "blocked">("idle");
+
+  const settle = (next: "copied" | "blocked") => {
+    setStatus(next);
+    setTimeout(() => setStatus("idle"), 2500);
+  };
+
+  const copy = () => {
+    const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+    if (!clipboard) {
+      settle("blocked");
+      return;
+    }
+    clipboard.writeText(text).then(
+      () => settle("copied"),
+      () => settle("blocked"),
+    );
+  };
+
+  return (
+    <Row gap={8} align="center">
+      <Button variant="secondary" onClick={copy}>
+        {status === "copied" ? "Copied" : "Copy"}
+      </Button>
+      {status === "blocked" ? (
+        <Text size="small" tone="tertiary">
+          Copy is blocked here. Select the prompt text instead.
+        </Text>
+      ) : null}
+    </Row>
   );
 }
 
@@ -441,8 +534,31 @@ function Graph({ nodes, edges }: { nodes: GraphNode[]; edges: GraphEdge[] }) {
 function ScenarioView({ s }: { s: Scenario }) {
   return (
     <Stack gap={20}>
+      <H1>{s.title}</H1>
+
+      <Stack gap={8}>
+        <H2>Demo prompt</H2>
+        <Table
+          headers={["Prompt", "Expected response", "Key citations"]}
+          rows={s.prompts.map((d) => [
+            <Stack key={d.prompt} gap={6}>
+              <Text size="small" tone="tertiary">
+                {d.from}
+              </Text>
+              <Text weight="semibold">{d.prompt}</Text>
+              <Row>
+                <CopyButton text={d.prompt} />
+              </Row>
+            </Stack>,
+            <Cell key={d.expected}>{d.expected}</Cell>,
+            <Text key={d.sources} as="span" size="small" tone="secondary">
+              {d.sources}
+            </Text>,
+          ])}
+        />
+      </Stack>
+
       <Stack gap={12}>
-        <H1>{s.title}</H1>
         <Row gap={32} wrap>
           <Fact label="The change" value={s.change} />
           <Fact label="Starts with" value={s.startsWith} />
@@ -506,14 +622,6 @@ function ScenarioView({ s }: { s: Scenario }) {
           headers={["Task", "State"]}
           rows={s.tasks.map((r) => [<Cell key={r.task}>{r.task}</Cell>, <Cell key={r.state}>{r.state}</Cell>])}
           rowTone={s.tasks.map((r) => r.tone)}
-        />
-      </Stack>
-
-      <Stack gap={8}>
-        <H2>Ask</H2>
-        <Table
-          headers={["Answered by", "Question"]}
-          rows={s.ask.map((a) => [<Cell key={a.to}>{a.to}</Cell>, <Cell key={a.question}>{a.question}</Cell>])}
         />
       </Stack>
     </Stack>

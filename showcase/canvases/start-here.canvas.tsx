@@ -103,7 +103,7 @@ export default function StartHereCanvas() {
             <Cell key={who}>{who}</Cell>,
           ])}
         />
-        <Text>{`Read all four, one tab each, in the [scenarios canvas](${SCENARIOS_CANVAS_URL}).`}</Text>
+        <Text>{`Read all four, one tab each, in the [scenarios canvas](${SCENARIOS_CANVAS_URL}). Each tab opens with a demo prompt to copy, the answer a good response gives, and its citations.`}</Text>
       </Step>
 
       <Divider />
@@ -112,7 +112,7 @@ export default function StartHereCanvas() {
         <Text>
           Ask your coordinator anything about the team's work. If the shared history answers the question, you get the answer with citations. If only the owner would know, for example their intent, timing, or a decision they haven't published, the question goes to the owner's coordinator and the answer comes back attributed to them.
         </Text>
-        <Text>Try the questions in `docs/team/demo-questions.md`.</Text>
+        <Text>Copy the demo prompts from the scenario tabs, or try the questions in `docs/team/demo-questions.md`.</Text>
       </Step>
 
       <Divider />

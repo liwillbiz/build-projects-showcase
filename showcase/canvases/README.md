@@ -22,6 +22,12 @@ Step 2 depends on step 1 because the start-here canvas links to the scenarios ca
 
 `WriteCanvas` returns `https://cursor.com/canvas/<storeId>/<canvasId>` for the run's store. Canvases live in the store of the run that wrote them, so the seed should write them from the seeding member's run.
 
+## Demo prompts
+
+Each scenario tab opens with a "Demo prompt" table: the prompt, the expected response, and key citations. The expected responses are derived from the scenario pages, the PR pages, `showcase/team/demo-questions.md`, and the role notes in `showcase/team/*/notes.md` (the routed answers come from those notes, which are working notes, not published decisions). Update them when those sources change.
+
+The canvas SDK documents no clipboard action. The Copy button calls `navigator.clipboard.writeText` directly and says "Copied" only when that call succeeds. If the host blocks it, the button shows "Copy is blocked here" and the prompt text stays selectable. This is unverified in the canvas host.
+
 ## Scope
 
 - Scenarios A to D only.
