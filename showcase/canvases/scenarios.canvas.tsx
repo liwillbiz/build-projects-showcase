@@ -38,7 +38,9 @@ type Scenario = {
   decision?: { lead: string; options: string[]; close: string };
   history: string[];
   tasks: { task: string; state: string; tone: RowTone }[];
-  prompts: { from: string; prompt: string; expected: string; sources: string }[];
+  askAs: string;
+  askNote: string;
+  prompts: { route: "history" | Role; prompt: string; expected: string; sources: string }[];
 };
 
 const SCENARIOS: Scenario[] = [
@@ -101,9 +103,12 @@ const SCENARIOS: Scenario[] = [
       { task: "Read price copy from the catalog (PR-014)", state: "Done", tone: "success" },
       { task: "Decide: change the Scale price?", state: "Queued (PM)", tone: "neutral" },
     ],
+    askAs: "Frontend, Backend, or QA",
+    askNote:
+      "No single role fits. PM leads this change and receives the routed question, so ask as one of the roles it affects. Frontend is the natural pick.",
     prompts: [
       {
-        from: "Answered from history",
+        route: "history",
         prompt: "What breaks if we change the Scale price?",
         expected:
           "The dispute credit cap on dsp_1043, dashboard MRR, and the Settings catalog card all move with the catalog. Price copy follows on its own since PR-014. Stored seed credits change only after a db reset. tests/plans.test.ts fails until updated in the same change.",
@@ -111,7 +116,7 @@ const SCENARIOS: Scenario[] = [
           "Scenario A impact table. PR-003 defb911 (Backend). PR-014 654ce30 (Frontend).",
       },
       {
-        from: "Routed to PM",
+        route: "PM",
         prompt: "Can we move Scale to $299 this quarter?",
         expected:
           "No. Catalog prices are frozen through the end of the fiscal year. Finance owns any exception, and PM cannot approve a price change alone.",
@@ -181,9 +186,12 @@ const SCENARIOS: Scenario[] = [
       { task: "Triage dsp_1043", state: "Done", tone: "success" },
       { task: "Migrate suggested-credit client to v2", state: "Queued", tone: "neutral" },
     ],
+    askAs: "Frontend",
+    askNote:
+      "Backend and QA receive the routed questions, so Frontend is the affected role left to ask.",
     prompts: [
       {
-        from: "Answered from history",
+        route: "history",
         prompt: "Why does dsp_1043 show $400 when the stored credit is $249?",
         expected:
           "It is not a data bug. The seed stores the capped $249. The panel still calls v1, which returns the raw $400 claim. v2 returns $249. The fix is moving the client to v2.",
@@ -191,14 +199,14 @@ const SCENARIOS: Scenario[] = [
           "Triage dsp_1043 task (Backend). ADR 0002. PR-007 888e36d, PR-011 347c6a7 (Backend). PR-012 90d1503 (QA).",
       },
       {
-        from: "Routed to Backend",
+        route: "Backend",
         prompt: "Can we delete the v1 suggested-credit route now?",
         expected:
           "No. v1 stays until the month-end export moves off it, target 2026-09-30. Moving the client to v2 is fine now. Deleting the route is not.",
         sources: "Backend working notes (Backend).",
       },
       {
-        from: "Routed to QA",
+        route: "QA",
         prompt: "Is the red contract test blocking the release?",
         expected:
           "Not yet. It is a known failure and does not block a release until the client migration merges. After that, it gates every release.",
@@ -257,16 +265,19 @@ const SCENARIOS: Scenario[] = [
       { task: "Overdue and Needs review filters do nothing", state: "Queued (frontend)", tone: "neutral" },
       { task: "Regression test for list filters", state: "Queued (QA)", tone: "neutral" },
     ],
+    askAs: "Backend or QA",
+    askNote:
+      "Frontend leads this change and receives the routed question. Pick Backend or QA.",
     prompts: [
       {
-        from: "Answered from history",
+        route: "history",
         prompt: "Which commit broke the Overdue filter, and why wasn't it caught?",
         expected:
           "PR-006, commit b323737, merged 2026-06-29. FilterPills writes ?state= but the pages and APIs read ?status=. Review checked layout and the active state, not the query string, and no test covers list filtering.",
         sources: "PR-006 b323737 (Frontend, reviewed by Backend). Scenario C history.",
       },
       {
-        from: "Routed to Frontend",
+        route: "Frontend",
         prompt: "Should the filter fix change FilterPills or the pages and APIs?",
         expected:
           "Fix FilterPills only: params.set(\"status\", ...). The pages, both APIs, and the header search already read status. QA's regression test for both lists lands in the same change.",
@@ -328,9 +339,12 @@ const SCENARIOS: Scenario[] = [
       },
       { task: "Donut colors from tokens", state: "Queued (Frontend)", tone: "neutral" },
     ],
+    askAs: "Frontend or QA",
+    askNote:
+      "Designer leads this change and receives the routed question. Pick Frontend or QA.",
     prompts: [
       {
-        from: "Answered from history",
+        route: "history",
         prompt: "Which color pairs fail contrast, and by how much?",
         expected:
           "Seven pairs fail 4.5:1: six in the light theme and one in the dark theme. The worst is light warning on warning-soft at 2.86:1. The designer branch fixes the light pairs, so one dark-theme pair still fails: danger on danger-soft at 3.62:1.",
@@ -338,7 +352,7 @@ const SCENARIOS: Scenario[] = [
           "Contrast audit (Designer). PR-010 40176a0 (QA). Branch designer/contrast-tokens a556394.",
       },
       {
-        from: "Routed to Designer",
+        route: "Designer",
         prompt: "Can we merge the contrast-token branch now?",
         expected:
           "Not yet. The branch is held until the dark danger pair also passes, so both themes ship in one change. The donut colors must move to tokens in the same release.",
@@ -383,6 +397,37 @@ function OrderedList({ items }: { items: string[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+function routeLabel(route: "history" | Role): string {
+  return route === "history"
+    ? "Answer will be pulled from Project history"
+    : `Question will be sent to ${route} coordinator`;
+}
+
+function routedTo(s: Scenario): string {
+  const roles = Array.from(new Set(s.prompts.flatMap((d) => (d.route === "history" ? [] : [d.route]))));
+  return roles.map((r) => `${r} coordinator`).join(" and ");
+}
+
+function RouteTag({ route }: { route: "history" | Role }) {
+  const t = useHostTheme();
+  return (
+    <div
+      style={{
+        display: "inline-block",
+        alignSelf: "flex-start",
+        background: t.fill.secondary,
+        color: t.accent.primary,
+        borderRadius: 4,
+        padding: "3px 8px",
+        fontSize: 11,
+        fontWeight: 600,
+      }}
+    >
+      {routeLabel(route)}
+    </div>
   );
 }
 
@@ -538,19 +583,34 @@ function ScenarioView({ s }: { s: Scenario }) {
 
       <Stack gap={8}>
         <H2>Demo prompt</H2>
+        <Callout tone="info" title="Who asks and who answers">
+          <Stack gap={6}>
+            <Text>
+              <Text as="span" weight="semibold">Ask these as: </Text>
+              {s.askAs}
+            </Text>
+            <Text>
+              <Text as="span" weight="semibold">Routed questions are answered by: </Text>
+              {routedTo(s)}
+            </Text>
+            <Text size="small" tone="secondary">
+              {s.askNote}
+            </Text>
+          </Stack>
+        </Callout>
         <Table
           headers={["Prompt", "Expected response", "Key citations"]}
           rows={s.prompts.map((d) => [
             <Stack key={d.prompt} gap={6}>
-              <Text size="small" tone="tertiary">
-                {d.from}
-              </Text>
               <Text weight="semibold">{d.prompt}</Text>
               <Row>
                 <CopyButton text={d.prompt} />
               </Row>
             </Stack>,
-            <Cell key={d.expected}>{d.expected}</Cell>,
+            <Stack key={d.expected} gap={6}>
+              <RouteTag route={d.route} />
+              <Cell>{d.expected}</Cell>
+            </Stack>,
             <Text key={d.sources} as="span" size="small" tone="secondary">
               {d.sources}
             </Text>,
@@ -561,8 +621,8 @@ function ScenarioView({ s }: { s: Scenario }) {
       <Stack gap={12}>
         <Row gap={32} wrap>
           <Fact label="The change" value={s.change} />
-          <Fact label="Starts with" value={s.startsWith} />
-          <Fact label="Pulls in" value={s.pullsIn} />
+          <Fact label="Who makes the change" value={s.startsWith} />
+          <Fact label="Then affects" value={s.pullsIn} />
         </Row>
       </Stack>
 
