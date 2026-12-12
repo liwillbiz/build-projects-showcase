@@ -39,7 +39,6 @@ type Scenario = {
   history: string[];
   tasks: { task: string; state: string; tone: RowTone }[];
   askAs: string;
-  askNote: string;
   prompts: { route: "history" | Role; prompt: string; expected: string; sources: string }[];
 };
 
@@ -103,9 +102,7 @@ const SCENARIOS: Scenario[] = [
       { task: "Read price copy from the catalog (PR-014)", state: "Done", tone: "success" },
       { task: "Decide: change the Scale price?", state: "Queued (PM)", tone: "neutral" },
     ],
-    askAs: "Frontend, Backend, or QA",
-    askNote:
-      "No single role fits. PM leads this change and receives the routed question, so ask as one of the roles it affects. Frontend is the natural pick.",
+    askAs: "Designer, Frontend, Backend, or QA",
     prompts: [
       {
         route: "history",
@@ -186,9 +183,7 @@ const SCENARIOS: Scenario[] = [
       { task: "Triage dsp_1043", state: "Done", tone: "success" },
       { task: "Migrate suggested-credit client to v2", state: "Queued", tone: "neutral" },
     ],
-    askAs: "Frontend",
-    askNote:
-      "Backend and QA receive the routed questions, so Frontend is the affected role left to ask.",
+    askAs: "PM, Designer, Frontend, or QA",
     prompts: [
       {
         route: "history",
@@ -265,9 +260,7 @@ const SCENARIOS: Scenario[] = [
       { task: "Overdue and Needs review filters do nothing", state: "Queued (frontend)", tone: "neutral" },
       { task: "Regression test for list filters", state: "Queued (QA)", tone: "neutral" },
     ],
-    askAs: "Backend or QA",
-    askNote:
-      "Frontend leads this change and receives the routed question. Pick Backend or QA.",
+    askAs: "PM, Designer, Backend, or QA",
     prompts: [
       {
         route: "history",
@@ -339,9 +332,7 @@ const SCENARIOS: Scenario[] = [
       },
       { task: "Donut colors from tokens", state: "Queued (Frontend)", tone: "neutral" },
     ],
-    askAs: "Frontend or QA",
-    askNote:
-      "Designer leads this change and receives the routed question. Pick Frontend or QA.",
+    askAs: "PM, Frontend, Backend, or QA",
     prompts: [
       {
         route: "history",
@@ -586,15 +577,12 @@ function ScenarioView({ s }: { s: Scenario }) {
         <Callout tone="info" title="Who asks and who answers">
           <Stack gap={6}>
             <Text>
-              <Text as="span" weight="semibold">Ask these as: </Text>
+              <Text as="span" weight="semibold">Ask these as anyone who isn't making the change: </Text>
               {s.askAs}
             </Text>
             <Text>
               <Text as="span" weight="semibold">Routed questions are answered by: </Text>
               {routedTo(s)}
-            </Text>
-            <Text size="small" tone="secondary">
-              {s.askNote}
             </Text>
           </Stack>
         </Callout>
@@ -608,8 +596,8 @@ function ScenarioView({ s }: { s: Scenario }) {
               </Row>
             </Stack>,
             <Stack key={d.expected} gap={6}>
-              <RouteTag route={d.route} />
               <Cell>{d.expected}</Cell>
+              <RouteTag route={d.route} />
             </Stack>,
             <Text key={d.sources} as="span" size="small" tone="secondary">
               {d.sources}

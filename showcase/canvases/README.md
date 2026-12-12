@@ -26,7 +26,7 @@ Step 2 depends on step 1 because the start-here canvas links to the scenarios ca
 
 Each scenario tab opens with a "Demo prompt" table: the prompt, the expected response, and key citations. The expected responses are derived from the scenario pages, the PR pages, `showcase/team/demo-questions.md`, and the role notes in `showcase/team/*/notes.md` (the routed answers come from those notes, which are working notes, not published decisions). Update them when those sources change.
 
-Each tab also says which role should ask the prompts and which coordinator answers the routed ones. `showcase/team/demo-questions.md` names the owner a question is routed to but not who asks it, so the asking role is derived: the roles a routed question does not go to, preferring the roles the scenario affects (`showcase/team/ownership.md`, by scenario). Scenarios A, C, and D have more than one reasonable asker.
+Each tab also says who should ask the prompts: anyone who isn't making the change (the lead role in each scenario page's "Starts with" line, shown as "Who makes the change"). It also names the coordinator that answers each routed question. Below each expected response, a tinted tag says whether the answer comes from Project history or from a role's coordinator.
 
 The canvas SDK documents no clipboard action. The Copy button calls `navigator.clipboard.writeText` directly and says "Copied" only when that call succeeds. If the host blocks it, the button shows "Copy is blocked here" and the prompt text stays selectable. This is unverified in the canvas host.
 

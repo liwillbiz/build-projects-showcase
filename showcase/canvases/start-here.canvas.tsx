@@ -21,10 +21,10 @@ const ROLES = [
 ];
 
 const SCENARIOS = [
-  ["A. Catalog price change", "Change the Scale price", "PM, then backend, frontend, QA"],
-  ["B. Suggested credit v1 to v2", "Move the client to the capped v2 API", "Backend, then frontend, QA"],
-  ["C. Shared FilterPills", "Fix the Overdue and Needs review filters", "Frontend, then backend, QA"],
-  ["D. Contrast tokens", "Make every status color pass 4.5:1", "Designer, then Frontend, QA"],
+  ["A. Catalog price change", "Change the Scale price", "PM", "Backend, Frontend, QA"],
+  ["B. Suggested credit v1 to v2", "Move the client to the capped v2 API", "Backend", "Frontend, QA"],
+  ["C. Shared FilterPills", "Fix the Overdue and Needs review filters", "Frontend", "Backend, QA"],
+  ["D. Contrast tokens", "Make every status color pass 4.5:1", "Designer", "Frontend, QA"],
 ];
 
 const PATHS = [
@@ -94,13 +94,14 @@ export default function StartHereCanvas() {
       <Step n="2" title="Pick a scenario">
         <Text>Each scenario is a change in one area that affects other people's areas.</Text>
         <Table
-          headers={["Scenario", "The change", "Who it pulls in"]}
-          rows={SCENARIOS.map(([name, change, who]) => [
+          headers={["Scenario", "The change", "Who makes the change", "Then affects"]}
+          rows={SCENARIOS.map(([name, change, who, affects]) => [
             <Cell key={name} strong>
               {name}
             </Cell>,
             <Cell key={change}>{change}</Cell>,
             <Cell key={who}>{who}</Cell>,
+            <Cell key={affects}>{affects}</Cell>,
           ])}
         />
         <Text>{`Read all four, one tab each, in the [scenarios canvas](${SCENARIOS_CANVAS_URL}). Each tab opens with a demo prompt to copy, the answer a good response gives, and its citations.`}</Text>
