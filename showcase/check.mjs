@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Consistency check for the showcase seed. Run from the repo root: node showcase/check.mjs
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -28,7 +28,7 @@ function frontmatter(text) {
 }
 
 function git(...args) {
-  return execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
+  return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 }
 
 const docs = walk(path.join(showcase, "library"))
@@ -83,7 +83,7 @@ function parseTasks(text) {
 const parsed = parseTasks(tasks);
 const taskIds = parsed.map((t) => t.seed_id);
 if (new Set(taskIds).size !== taskIds.length) fail("tasks.yaml: duplicate seed_id");
-if (!/^seed_version: 3$/m.test(tasks)) fail("tasks.yaml: seed_version must be 3");
+if (!/^seed_version: 4$/m.test(tasks)) fail("tasks.yaml: seed_version must be 4");
 
 const STATUSES = ["queued", "in-progress", "for-review", "done"];
 const ROLES = ["PM", "Designer", "Frontend", "Backend", "QA"];
@@ -128,21 +128,33 @@ for (const [ref] of tasks.matchAll(/docs\/(?:ledgerly|team)\/[\w./-]+?\.md/g)) {
 }
 if (/\{(sha|test|a11y):/.test(tasks)) fail("tasks.yaml: unrendered token");
 
-const marker = readFileSync(path.join(showcase, "seed.json"), "utf8");
-if (JSON.parse(marker).seed_version !== 3) fail("seed.json: seed_version must be 3");
+const seedConfig = JSON.parse(readFileSync(path.join(showcase, "seed.json"), "utf8"));
+if (seedConfig.seed_version !== 4) fail("seed.json: seed_version must be 4");
+for (const key of ["script", "bundle", "procedure"]) {
+  if (!existsSync(path.join(root, seedConfig.github_prs?.[key] ?? "missing"))) fail(`seed.json: github_prs.${key} does not exist`);
+}
+if (seedConfig.github_prs?.default !== "off") fail("seed.json: github_prs.default must be off");
 
 const shallow = git("rev-parse", "--is-shallow-repository").trim() === "true";
 const prDir = path.join(showcase, "library", "prs");
+// The open branches ship in a bundle, so a copy made from main alone still has them.
+const bundled = Object.fromEntries(
+  git("bundle", "list-heads", path.join(root, seedConfig.github_prs.bundle))
+    .trim()
+    .split("\n")
+    .map((line) => line.split(" ")),
+);
 for (const name of readdirSync(prDir).filter((n) => n !== "index.md")) {
   const text = readFileSync(path.join(prDir, name), "utf8");
   const fm = frontmatter(text);
   const sha = fm.sha ?? fm.head_sha;
   if (!sha || fm.short_sha !== sha.slice(0, 7)) fail(`${name}: sha and short_sha disagree`);
+  if (fm.head_sha && bundled[fm.head_sha] !== `refs/heads/${fm.branch}`) fail(`${name}: ${fm.branch} at ${fm.short_sha} is not in the open-branches bundle`);
   if (shallow) continue;
   try {
     git("cat-file", "-e", `${sha}^{commit}`);
   } catch {
-    fail(`${name}: commit ${sha} not in this clone`);
+    if (!fm.head_sha) fail(`${name}: commit ${sha} not in this clone`);
     continue;
   }
   if (fm.pr && !git("log", "-1", "--format=%s", sha).includes(`(${fm.pr})`)) {
@@ -171,6 +183,35 @@ for (const [role, phrase] of Object.entries(OWNER_ONLY)) {
   if (hits.length !== 1 || hits[0] !== notes) {
     fail(`owner-only fact for ${role} found in: ${hits.map((h) => path.relative(root, h)).join(", ") || "nowhere"}`);
   }
+}
+
+// The optional GitHub PR mirror: one step per showcase PR after the root commit, plus each open branch.
+// Exit code 2 only reports blockers for running it here (a shallow clone, say); the plan is still complete.
+const planRun = spawnSync(process.execPath, [path.join(showcase, "github-prs.mjs"), "plan", "--offline"], { encoding: "utf8" });
+if (![0, 2].includes(planRun.status)) fail(`github-prs plan failed: ${planRun.stderr.trim()}`);
+const plan = JSON.parse(planRun.stdout || '{"steps":[],"root":{}}');
+const planIds = new Set(plan.steps.map((s) => s.id));
+const prPages = readdirSync(prDir).filter((n) => n !== "index.md");
+if (plan.steps.length !== prPages.length - 1) fail(`github-prs plan: ${plan.steps.length} steps for ${prPages.length} PR and branch pages`);
+let expectedBase = plan.root.sha;
+for (const step of plan.steps) {
+  if (!/^(pm|designer|frontend|backend|qa)\//.test(step.head_branch)) fail(`github-prs ${step.id}: branch ${step.head_branch} has no role prefix`);
+  if (!step.title.startsWith(`${step.id}: `)) fail(`github-prs ${step.id}: title must start with "${step.id}: "`);
+  for (const [field, value] of [["title", step.title], ["body", step.body]]) {
+    if (/(^|[^\w&`])#\d+\b/.test(value.split(/`[^`]*`/).join(""))) fail(`github-prs ${step.id}: ${field} has a bare #<number> that GitHub would link to the wrong PR`);
+  }
+  if (step.kind === "merged") {
+    if (step.base_branch !== seedConfig.github_prs.base_branch) fail(`github-prs ${step.id}: merged steps target ${seedConfig.github_prs.base_branch}`);
+    if (step.base_sha !== expectedBase) fail(`github-prs ${step.id}: base ${step.base_sha.slice(0, 7)} should be ${expectedBase.slice(0, 7)}`);
+    if (!shallow && git("rev-parse", `${step.head_sha}^`).trim() !== step.base_sha) fail(`github-prs ${step.id}: base is not the commit's parent`);
+    expectedBase = step.head_sha;
+  } else if (step.base_branch !== seedConfig.github_prs.base_branch || step.draft !== step.id.startsWith("backend/")) {
+    fail(`github-prs ${step.id}: open branches target ${seedConfig.github_prs.base_branch}, and only the backend draft is a draft`);
+  }
+  if (step.base_branch === "main") fail(`github-prs ${step.id}: no mirrored PR may target main`);
+}
+for (const t of parsed) {
+  if (t.pr && !planIds.has(t.pr)) fail(`tasks.yaml ${t.seed_id}: pr ${t.pr} is not a mirrored PR or open branch`);
 }
 
 const questions = readFileSync(path.join(showcase, "team", "demo-questions.md"), "utf8");

@@ -1,6 +1,6 @@
 ---
 name: seed-project
-description: Seed this Grok Build Project with the Ledgerly team's shared history — Library docs, PR pages, role folders, and tracked tasks — exactly once. Use when AGENTS.md says the seed marker is missing, when the user asks to seed or reseed the Project, or when showcase/seed.json has a newer seed_version than the marker.
+description: Seed this Grok Build Project with the Ledgerly team's shared history — Library docs, PR pages, role folders, and tracked tasks — exactly once, and optionally mirror that history as real GitHub pull requests in the Project's own repo after one yes/no question (default no). Use when AGENTS.md says the seed marker is missing, when the user asks to seed or reseed the Project, or when showcase/seed.json has a newer seed_version than the marker.
 ---
 
 # Seed the Project
@@ -13,7 +13,7 @@ Copy `showcase/` from this repo into the Project store and the tracker. Safe to 
 
 Read `docs/ledgerly/.seed.json`.
 
-- Present, and its `seed_version` equals `showcase/seed.json` `seed_version`: stop. Say "Already seeded on <seeded_at> by <seeded_by_member>" and go to `claim-persona` if this member has no role.
+- Present, and its `seed_version` equals `showcase/seed.json` `seed_version`: stop. Say "Already seeded on <seeded_at> by <seeded_by_member>" and go to `claim-persona` if this member has no role. If `github_prs.mode` is `creating`, a GitHub PR run stopped partway: finish it with step 7 first.
 - Present but older: run steps 2–6 as an **upgrade** (see Upgrade rules).
 - Missing: continue.
 
@@ -48,11 +48,11 @@ From `showcase/tasks.yaml`:
    | labels | `labels` |
    | description | `description` exactly as written, then a blank line, then a heading `Activity` and the `activity` lines, one per line |
    | external_notes | `external_notes` (one line) |
-   | links | one document link from `doc`: the absolute Project store path (the Project store root plus the store-relative `doc`, for example `<store root>/docs/ledgerly/prs/pr-014-catalog-price-copy.md`) |
+   | links | one document link from `doc`: the absolute Project store path (the Project store root plus the store-relative `doc`, for example `<store root>/docs/ledgerly/prs/pr-014-catalog-price-copy.md`). Step 7 adds a GitHub PR link for `pr` only if the member opted in |
    | internal_notes | `seed_id: <seed_id>` and nothing else |
    | owner | none. `claim-persona` assigns owners |
 
-3. `seed_id` goes only in `internal_notes`, never in the description or external_notes. The tracker takes one document link per task, so other store paths named in the description stay plain text. Don't invent URLs.
+3. `seed_id` goes only in `internal_notes`, never in the description or external_notes. Each task gets exactly one document link, from `doc`, so other store paths named in the description stay plain text. Don't invent URLs. The only other link a task can get is its GitHub pull request link, added in step 7 for tasks with `pr` when the member opted in (see `github-prs.md` step 5).
 4. Don't use a generic "notes" field. If the tracker offers one, leave it empty and fill the fields above.
 
 ### Check the tasks
@@ -72,12 +72,13 @@ Write `docs/ledgerly/.seed.json`:
 
 ```json
 {
-  "seed_version": 3,
+  "seed_version": 4,
   "seeded_at": "<ISO time>",
   "seeded_by_member": "<member name>",
   "seeded_by_member_id": "<member id>",
   "repo_commit": "<git rev-parse --short HEAD>",
-  "counts": { "docs": 0, "tasks": 0, "labels": 0 }
+  "counts": { "docs": 0, "tasks": 0, "labels": 0 },
+  "github_prs": { "mode": "off" }
 }
 ```
 
@@ -85,7 +86,13 @@ Fill the counts with what you created or updated. Then delete `docs/ledgerly/.se
 
 ## 6. Report
 
-Tell the member, in two or three sentences, what was seeded and where to start: `docs/ledgerly/start-here.md`. Then run `claim-persona` for them.
+Tell the member, in two or three sentences, what was seeded and where to start: `docs/ledgerly/start-here.md`.
+
+## 7. Optional: GitHub PRs
+
+Ask the seeding member one yes/no question: also create real GitHub pull requests for the history in this Project's repo? The default is no. All of them target a separate `showcase/history` branch, never `main`. Follow `github-prs.md` in this folder. Open the PRs with ManagePullRequest, passing `skip_branch_prefix_check: true`, an explicit `base_branch` (`showcase/history`), and `draft` from the plan on every call. Unsubscribe from each PR right after creating it, before it is merged. Verify state in one pass with `status`, not right after each push. Ignore queued events on mirror PRs that arrive after the run. Only an explicit yes creates anything. Any other outcome leaves `"github_prs": { "mode": "off" }` and changes nothing else.
+
+Then run `claim-persona` for the member.
 
 ## Upgrade rules
 
@@ -97,7 +104,8 @@ When the marker is older than `showcase/seed.json`:
 - **Shared team docs:** In `docs/team/`, overwrite `profile.md` (preserving any transferred `**Claimed by:**`), `decisions.md`, `ownership.md`, `how-we-work.md`, and `demo-questions.md` only if nobody has edited them since the last seed. Never overwrite `notes.md` or `open-threads.md` with empty templates.
 - **Labels and tasks:** Create any missing labels from `showcase/tasks.yaml`. If the legacy `persona:design` label exists in the tracker, migrate every task carrying `persona:design` to `persona:designer` (preserving other labels, owners, and statuses), and remove or retire the unused `persona:design` label. Match seeded tasks by `internal_notes` of `seed_id: <seed_id>` (or v1 first notes line `seed_id: <seed_id>`). Update `title`, `labels`, `description` (with the Activity section), `external_notes`, `links` (the `doc` link), and `internal_notes` (`seed_id: <seed_id>` only). Never change an owner, and never change a status a member has changed.
 - If a member edited a task's description since the last seed, keep their text and append any missing Activity entries.
-- Update the marker's `seed_version` to `3` and add `upgraded_at`.
+- **v3 to v4 (optional GitHub PRs):** Tasks gain an optional `pr` field. It changes nothing in the tracker unless `github_prs.mode` is `done`. If the marker has no `github_prs`, run step 7 once after the upgrade: one question, default no. If `mode` is `done`, overwriting `docs/ledgerly/**` drops the GitHub links, so run `node showcase/github-prs.mjs link --store <root> --apply` again, and add the GitHub link to any task that newly has a `pr`. Never re-ask a member who already answered, and never create PRs on upgrade without a yes.
+- Update the marker's `seed_version` to `4` and add `upgraded_at`. Keep `github_prs` as it is.
 
 ## Checks
 
@@ -105,3 +113,4 @@ When the marker is older than `showcase/seed.json`:
 - Every seeded task has a non-empty description, external_notes, and links, and no `seed_id` in the description.
 - Every PR page's `sha` resolves: `git cat-file -e <sha>`. Skip this when the clone is shallow (`git rev-parse --is-shallow-repository` prints `true`).
 - `node showcase/check.mjs` passes before you copy anything.
+- With GitHub PRs on: `github_prs.prs` has one entry per plan step plus PR-001, and each tracker task with a `pr` has that URL linked.
