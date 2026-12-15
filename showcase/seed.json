@@ -1,5 +1,5 @@
 {
-  "seed_version": 6,
+  "seed_version": 7,
   "marker": "docs/ledgerly/.seed.json",
   "lock": "docs/ledgerly/.seed.lock",
   "lock_ttl_minutes": 10,
