@@ -11,7 +11,7 @@ You join as one of the five roles.
 
 ## 1. Take a role
 
-Tell your coordinator which role you're taking, for example "I'm the Designer". Or ask "who's on the team?" to see the roster.
+Your coordinator asks you to pick from the roles nobody holds yet. Or say it yourself, for example "I'm the Designer". If all five are taken, you can still ask questions without a role. Ask "who's on the team?" to see the roster.
 
 | Role | Focus | Owns |
 | --- | --- | --- |

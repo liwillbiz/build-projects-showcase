@@ -11,7 +11,7 @@ Ledgerly doubles as a showcase for Grok Build Projects. Five team roles built it
 3. Optional: the seeding member gets one yes/no question about creating real GitHub pull requests for the history in their own copy of this repo.
    - **Yes:** task and Library PR links open real diffs. PR-002 to PR-015 show as merged into a separate `showcase/history` branch, and the two open branches as open PRs into that same branch, so merging one never changes `main`.
    - **No (default):** nothing is written to GitHub, and the Library PR pages work as before.
-4. Invite two to four people. Each claims a role ("I'm the Designer") to take a persona (`claim-persona`).
+4. Invite two to four people. Each is asked to pick a role from a single-select prompt that lists only the roles still free (`claim-persona`), or says "I'm the Designer" to skip it. One role per member; if all five are taken, they continue without a role.
 5. Play a scenario from `docs/ledgerly/start-here.md`, and ask the questions in `docs/team/demo-questions.md`.
 
 No Linear, plugins, MCP servers, or extra environment setup.

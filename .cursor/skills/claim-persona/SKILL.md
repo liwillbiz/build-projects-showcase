@@ -1,25 +1,39 @@
 ---
 name: claim-persona
-description: Let a Project member take, switch, or release one of the five Ledgerly roles (PM, Designer, Frontend, Backend, QA), including swapping with the member who holds the role they want, assign that role's tasks to them, and show what is waiting. Use when a member says "I'm the Designer", "I'll be Backend", "who's on the team?", "switch to Backend", or "release Frontend", or when a member without a role joins.
+description: Let a Project member take, switch, or release one of the five Ledgerly roles (PM, Designer, Frontend, Backend, QA), including swapping with the member who holds the role they want, assign that role's tasks to them, and show what is waiting. Use when a member says "I'm the Designer", "I'll be Backend", "who's on the team?", "switch to Backend", or "release Frontend", or when a member without a role joins (then ask with an interactive prompt that lists only the free roles).
 ---
 
 # Claim a role
 
 Store paths are relative to the Project store. The roster is `docs/team/roster.md`.
 
+## Join (member has no role yet)
+
+Run this when a member joins or runs this skill without naming a role. The roster is the only source of truth for who holds what; `profile.md` and the tracker follow it.
+
+1. Read `docs/team/roster.md` and find the rows held by this member (match **Member id**).
+   - **They already hold a role:** don't ask. Say "You're the <Role>." and show the Claim reply (step 5). Changing roles happens only when they ask (**Switch**).
+   - **The roster is missing:** the Project isn't seeded. Run `seed-project` (or tell the member the coordinator must) and stop.
+2. Build the free list: roster rows whose **Claimed by** is `Unclaimed`, in roster order. Taken roles are never shown as choices.
+3. Ask once with `AskQuestion`, single-select (`allow_multiple` false): "Which role do you want on this team?" One option per free role, labelled `<Role> - <Focus>` (the option id is the role key: `pm`, `designer`, `frontend`, `backend`, `qa`). Add no other roles and no "Other" text of your own. If exactly one role is free, the tool needs two options, so add "Skip for now". Don't ask in plain text.
+4. Run **Claim** with the answer. Before writing, re-read that roster row: if someone took it in the meantime, say who and ask again with the refreshed free list. "Skip for now" or no answer leaves the roster unchanged; say `ask-the-team` works without a role and they can claim later.
+5. **All five roles are taken:** don't ask and don't invent a role. Say who holds each role, and that a member with no role can't take a held one. Offer: keep going with no role (`ask-the-team` still answers from shared history), or ask a holder to say "release <Role>" or to swap, after which they can run this again.
+
+If `AskQuestion` isn't available in this session, list the free roles in text and take the reply as a normal **Claim**.
+
 ## Show the roster
 
-When the member asks who's on the team, or names nobody: read the roster and list each role with its focus and who holds it. Offer the free ones.
+When the member asks who's on the team, or names nobody: read the roster and list each role with its focus and who holds it. If they hold no role, continue with **Join** step 3 (or step 5 when none are free).
 
 If the roster shows one member on two rows (possible in Projects seeded before the one-role rule), run **Repair** below.
 
 ## Claim
 
-1. Match what the member said to a role: `"PM"` / `"product manager"`, `"Designer"` / `"design"`, `"Frontend"`, `"Backend"`, `"QA"`, or a label (`persona:pm`, `persona:designer`, `persona:frontend`, `persona:backend`, `persona:qa`).
+1. Match what the member said (or chose in the **Join** prompt) to a role: `"PM"` / `"product manager"`, `"Designer"` / `"design"`, `"Frontend"`, `"Backend"`, `"QA"`, or a label (`persona:pm`, `persona:designer`, `persona:frontend`, `persona:backend`, `persona:qa`).
 2. Read the roster row.
    - **Unclaimed:** if this member holds a different role, run **Release** on it first and say "Released <Old>" in the reply. Then fill "Claimed by" (member name), "Member id" (their tracker member id), and "Since" (today).
    - **Claimed by this member:** say so and go to step 5.
-   - **Claimed by someone else:** say who holds it. If this member holds no role, offer the free roles and stop; a taken role stays taken. If they hold a role, this is a switch to a taken role: run **Swap**.
+   - **Claimed by someone else:** say who holds it. If this member holds no role, run **Join** steps 2 to 5 with the refreshed free list and stop; a taken role stays taken. If they hold a role, this is a switch to a taken role: run **Swap**.
    A member holds one role at a time, so no two rows ever carry the same member.
 3. Assign tasks: every task labelled `persona:<role>` with **no owner** goes to this member. Leave tasks owned by anyone else alone.
 4. In `docs/team/<role>/profile.md`, set **Claimed by** to the member's name and today's date.
@@ -77,6 +91,7 @@ When the roster shows one member on two rows, ask them which role to keep. Run *
 ## Rules
 
 - Only this skill edits `roster.md`.
+- The role prompt lists only roster rows that are `Unclaimed`, never asks a member who already holds a role, and never offers a role that isn't a roster row.
 - One member, one role at a time. Claim and Switch release the current role only once the new role is known to be free, or swapped with its holder.
 - A swap changes both roster rows in one edit, and only for a member who already holds a role. A member with no role never takes a role someone else holds.
 - Never assign a task that already has an owner.

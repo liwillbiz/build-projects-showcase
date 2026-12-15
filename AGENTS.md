@@ -16,7 +16,7 @@ Fictional billing ops app for Fieldnote Workspace. Operator Avery Quinn. No auth
 
 This repo seeds a Grok Build Project with a five-role team's shared history. In a Project:
 
-> Read `docs/ledgerly/.seed.json` in the Project store. If it is missing, run `seed-project`. If it exists and its `github_prs.mode` is `creating`, a GitHub PR run stopped partway: run `seed-project` to finish it. If it exists and its `seed_version` is older than `showcase/seed.json`'s, run `seed-project` to upgrade it. Otherwise skip seeding and run `claim-persona` for this member if they have not claimed one. For questions about the team's work, use `ask-the-team`. Create GitHub pull requests for the history only after the seeding member explicitly says yes to `seed-project`'s one question; with no answer, create none.
+> Read `docs/ledgerly/.seed.json` in the Project store. If it is missing, run `seed-project`. If it exists and its `github_prs.mode` is `creating`, a GitHub PR run stopped partway: run `seed-project` to finish it. If it exists and its `seed_version` is older than `showcase/seed.json`'s, run `seed-project` to upgrade it. Otherwise skip seeding and run `claim-persona` for this member if they have not claimed one (it asks with a single-select prompt listing only the free roles). For questions about the team's work, use `ask-the-team`. Create GitHub pull requests for the history only after the seeding member explicitly says yes to `seed-project`'s one question; with no answer, create none.
 
 | Role | Focus | Label |
 | --- | --- | --- |
@@ -65,5 +65,5 @@ Do not loosen or skip a test to make the suite green.
 | `.cursor/skills/draft-collection-email/` | Draft a dunning or dispute email from seed data |
 | `.cursor/skills/write-prisma-query/` | Invoice, dispute, and customer queries against the seed |
 | `.cursor/skills/seed-project/` | Seed the Project store and tracker from `showcase/`, once; optionally mirror the history as GitHub PRs |
-| `.cursor/skills/claim-persona/` | Take, switch, or release a persona |
+| `.cursor/skills/claim-persona/` | Join with a free-role prompt, switch, or release a persona |
 | `.cursor/skills/ask-the-team/` | Answer from shared history, or route to the owner's coordinator |
