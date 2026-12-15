@@ -130,6 +130,10 @@ if (/\{(sha|test|a11y):/.test(tasks)) fail("tasks.yaml: unrendered token");
 
 const seedConfig = JSON.parse(readFileSync(path.join(showcase, "seed.json"), "utf8"));
 if (seedConfig.seed_version !== 7) fail("seed.json: seed_version must be 7");
+const claimSkill = readFileSync(path.join(root, ".cursor/skills/claim-persona/SKILL.md"), "utf8");
+for (const needle of ["AskQuestion", "## Join", "Unclaimed", "All five roles are taken"]) {
+  if (!claimSkill.includes(needle)) fail(`claim-persona: role prompt rule missing "${needle}"`);
+}
 for (const key of ["script", "bundle", "procedure"]) {
   if (!existsSync(path.join(root, seedConfig.github_prs?.[key] ?? "missing"))) fail(`seed.json: github_prs.${key} does not exist`);
 }

@@ -7,7 +7,7 @@ title: How we work
 
 ## Roles
 
-- Each member claims a role with `claim-persona` ("I'm the Backend"). A member holds one role at a time. "Switch to QA" releases your current role and claims QA if it is free. If someone else holds QA, you and they swap: you get QA, they get your role, and they are told what changed. If you hold no role, a taken role stays taken. "Release Backend" gives it back.
+- A member who joins without a role is asked to pick one from a prompt that lists only the free roles; "I'm the Backend" skips the prompt. Either way `claim-persona` records it. A member holds one role at a time. "Switch to QA" releases your current role and claims QA if it is free. If someone else holds QA, you and they swap: you get QA, they get your role, and they are told what changed. If you hold no role, a taken role stays taken. "Release Backend" gives it back.
 - Claiming assigns that role's unowned tasks to you and shows the questions waiting for you.
 
 ## Tasks
