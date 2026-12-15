@@ -12,6 +12,10 @@ import {
 const SCENARIOS_CANVAS_URL =
   "https://cursor.com/canvas/store-3a9932a7-1909-4590-a1cc-a2b2403ead38/aa1ee473-96e7-46c0-b1c2-e144623b489a";
 
+const STORE_ROOT = "/cursor/stores/bc-d6414bfd-42f1-4cf6-832d-e069ab87143f";
+
+const DEMO_QUESTIONS_URL = `${STORE_ROOT}/docs/team/demo-questions.md`;
+
 const ROLES = [
   ["PM", "Product management", "Catalog, PRDs, scope"],
   ["Designer", "Design and accessibility", "Tokens, themes, accessibility"],
@@ -28,13 +32,13 @@ const SCENARIOS = [
 ];
 
 const PATHS = [
-  ["`docs/ledgerly/overview.md`", "Product, team, and timeline"],
-  ["`docs/ledgerly/architecture.md`", "How the app is put together"],
-  ["`docs/ledgerly/data-model.md`", "Schema"],
-  ["`docs/ledgerly/runbook.md`", "Run, seed, test"],
-  ["`docs/ledgerly/prs/`", "One page per merged pull request, each citing its real commit"],
-  ["`docs/ledgerly/adr/`", "Architecture decisions"],
-  ["`docs/team/`", "Roster, ownership, how we work, and one folder per role"],
+  ["docs/ledgerly/overview.md", "docs/ledgerly/overview.md", "Product, team, and timeline"],
+  ["docs/ledgerly/architecture.md", "docs/ledgerly/architecture.md", "How the app is put together"],
+  ["docs/ledgerly/data-model.md", "docs/ledgerly/data-model.md", "Schema"],
+  ["docs/ledgerly/runbook.md", "docs/ledgerly/runbook.md", "Run, seed, test"],
+  ["docs/ledgerly/prs/", "docs/ledgerly/prs/index.md", "One page per merged pull request, each citing its real commit"],
+  ["docs/ledgerly/adr/", "docs/ledgerly/adr/0001-sqlite-and-fixed-book-date.md", "Architecture decisions"],
+  ["docs/team/", "docs/team/roster.md", "Roster, ownership, how we work, and one folder per role"],
 ];
 
 function Cell({ children, strong }: { children: string; strong?: boolean }) {
@@ -113,7 +117,7 @@ export default function StartHereCanvas() {
         <Text>
           Ask your coordinator anything about the team's work. If the shared history answers the question, you get the answer with citations. If only the owner would know, for example their intent, timing, or a decision they haven't published, the question goes to the owner's coordinator and the answer comes back attributed to them.
         </Text>
-        <Text>Copy the demo prompts from the scenario tabs, or try the questions in `docs/team/demo-questions.md`.</Text>
+        <Text>{`Copy the demo prompts from the scenario tabs, or try the [questions to try](${DEMO_QUESTIONS_URL}).`}</Text>
       </Step>
 
       <Divider />
@@ -122,7 +126,10 @@ export default function StartHereCanvas() {
         <H2>Where things are</H2>
         <Table
           headers={["Path", "What it holds"]}
-          rows={PATHS.map(([path, holds]) => [<Cell key={path}>{path}</Cell>, <Cell key={holds}>{holds}</Cell>])}
+          rows={PATHS.map(([path, target, holds]) => [
+            <Cell key={path}>{`[\`${path}\`](${STORE_ROOT}/${target})`}</Cell>,
+            <Cell key={holds}>{holds}</Cell>,
+          ])}
         />
       </Stack>
     </Stack>
