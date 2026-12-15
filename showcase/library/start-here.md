@@ -46,10 +46,10 @@ Try the questions in [`docs/team/demo-questions.md`](../team/demo-questions.md).
 
 | Path | What it holds |
 | --- | --- |
-| `docs/ledgerly/overview.md` | Product, team, and timeline |
-| `docs/ledgerly/architecture.md` | How the app is put together |
-| `docs/ledgerly/data-model.md` | Schema |
-| `docs/ledgerly/runbook.md` | Run, seed, test |
-| `docs/ledgerly/prs/` | One page per merged pull request, each citing its real commit |
-| `docs/ledgerly/adr/` | Architecture decisions |
-| `docs/team/` | Roster, ownership, how we work, and one folder per role |
+| [`docs/ledgerly/overview.md`](overview.md) | Product, team, and timeline |
+| [`docs/ledgerly/architecture.md`](architecture.md) | How the app is put together |
+| [`docs/ledgerly/data-model.md`](data-model.md) | Schema |
+| [`docs/ledgerly/runbook.md`](runbook.md) | Run, seed, test |
+| [`docs/ledgerly/prs/`](prs/index.md) | One page per merged pull request, each citing its real commit |
+| [`docs/ledgerly/adr/`](adr/0001-sqlite-and-fixed-book-date.md) | Architecture decisions |
+| [`docs/team/`](../team/roster.md) | Roster, ownership, how we work, and one folder per role |
