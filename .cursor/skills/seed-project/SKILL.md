@@ -75,7 +75,7 @@ Write `docs/ledgerly/.seed.json`:
 
 ```json
 {
-  "seed_version": 6,
+  "seed_version": 7,
   "seeded_at": "<ISO time>",
   "seeded_by_member": "<member name>",
   "seeded_by_member_id": "<member id>",
@@ -113,9 +113,10 @@ When the marker is older than `showcase/seed.json`:
   1. Roster: patch, never replace. In `docs/team/roster.md`, replace the phrase "one role (or two)" with "one role at a time" and touch nothing else. If the phrase isn't there, leave the file alone and tell the coordinator. Every row keeps its `Claimed by`, `Member id`, and `Since`.
   2. `docs/team/how-we-work.md` and `docs/team/demo-questions.md`: overwrite with the new copies if the store file equals `git show <marker.repo_commit>:showcase/team/<file>`. If a member edited it, keep their version and append the new paragraph: for how-we-work, the one-role and swap sentence under Roles and the "You hold the owning role" question case; for demo-questions, the solo-play paragraph.
   3. Repair: if one member is on two roster rows, ask them which role to keep and run `claim-persona` **Release** on the other. If they don't answer, change nothing, say so, and let `claim-persona` ask on their next turn.
+- **v6 to v7 (owner-named prompts):** Routed demo prompts now name the owner role ("Please ask the PM: …"). The scenario pages change under the normal Library overwrite; tasks and other seeded content follow the rules above, as in v5 to v6. Overwrite `docs/team/demo-questions.md` only if the store file equals `git show <marker.repo_commit>:showcase/team/demo-questions.md`. If a member edited it, keep their version and tell the coordinator.
 - **`never_overwrite` files** (`docs/team/roster.md`, `docs/team/*/notes.md`, `docs/team/*/open-threads.md`) are patched in place by an explicit rule, never replaced from `showcase/`.
 - **GitHub links, after every upgrade:** Overwriting `docs/ledgerly/**` and updating tracker links drops the GitHub links, so when `github_prs.mode` is `done`, repeat `github-prs.md` step 5 before you write the marker: add the `prs[pr].url` pull request link to every task that has a `pr` (this includes tasks that newly have one), then run `node showcase/github-prs.mjs link --store <root> --apply`. Run it once, after all other rules have written their pages. It only changes what is missing, so it is safe on a Project that never lost a link. When `mode` is `off`, skip it; when `mode` is `creating`, finish step 7 first.
-- Update the marker's `seed_version` to `6` and add `upgraded_at`. Keep `github_prs` as it is.
+- Update the marker's `seed_version` to `7` and add `upgraded_at`. Keep `github_prs` as it is.
 
 ## Checks
 

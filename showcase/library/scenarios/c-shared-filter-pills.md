@@ -60,4 +60,4 @@ Frontend owns this decision; the backend API contract constrains it.
 ## Ask
 
 - From history: "Which commit broke the Overdue filter, and why wasn't it caught?"
-- Routed to Frontend: "Should the filter fix change FilterPills or the pages and APIs?"
+- Routed to Frontend: "Please ask the Frontend: Should the filter fix change FilterPills or the pages and APIs?"

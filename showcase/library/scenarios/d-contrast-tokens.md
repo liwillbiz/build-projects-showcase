@@ -53,4 +53,4 @@ The dispute donut (PR-008) colors its slices with literal hex values in `lib/das
 ## Ask
 
 - From history: "Which color pairs fail contrast, and by how much?"
-- Routed to Designer: "Can we merge the contrast-token branch now?"
+- Routed to Designer: "Please ask the Designer: Can we merge the contrast-token branch now?"

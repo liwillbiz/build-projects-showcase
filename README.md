@@ -56,7 +56,7 @@ sequenceDiagram
 | `showcase/team/` | `docs/team/`: roster, ownership, how we work, questions to try, one folder per persona |
 | `showcase/tasks.yaml` | Tracker tasks and labels. Each task sets `title`, `status`, `labels`, `description`, `external_notes`, `doc` (one primary Library page), and `activity` (a short dated log); `seed_id` goes only to the tracker's internal notes |
 | `showcase/media/` | `media/ledgerly/`: screenshots |
-| `showcase/canvases/` | Not seeded yet. Optional presenter views (a scenarios canvas and a start-here canvas) with demo prompts and expected answers. See `showcase/canvases/README.md` |
+| `showcase/canvases/` | Not seeded yet. Optional presenter view (one start-here canvas with a tab per scenario) with demo prompts and expected answers. See `showcase/canvases/README.md` |
 | `showcase/check.mjs` | Validates the seed against this clone's history: `node showcase/check.mjs` |
 
 ## Demo scenarios
@@ -65,30 +65,10 @@ Four scenarios are seeded from `showcase/library/scenarios/`; the questions come
 
 | Scenario | What happens | Roles | From history | Routed to a teammate |
 | --- | --- | --- | --- | --- |
-| A. Catalog price change | Moving a plan price, such as Scale, ripples from `lib/plans.ts` into the credit cap, seed credits, dashboard MRR, price copy, and `tests/plans.test.ts`. | PM (leads), Backend, Frontend, QA | "What breaks if we change the Scale price?" | PM: "Can we move Scale to $299 this quarter?" |
-| B. Suggested credit v1 to v2 | The suggested-credit client still selects v1, so `dsp_1043` shows $400 against a stored credit of $249 and the v2 contract test is red. | Backend (leads), Frontend, QA | "Why does dsp_1043 show $400 when the stored credit is $249?" | Backend: "Can we delete the v1 suggested-credit route now?" QA: "Is the red contract test blocking the release?" |
-| C. Shared FilterPills | Overdue and Needs review show every row: `FilterPills` writes `?state=` while pages and APIs read `?status=`, and no test covers list filtering. | Frontend (leads), Backend, QA | "Which commit broke the Overdue filter, and why wasn't it caught?" | Frontend: "Should the filter fix change FilterPills or the pages and APIs?" |
-| D. Contrast tokens | `npm run test:a11y` reports seven failing contrast pairs. The token fix is on a branch, and the dispute donut's literal hex colors would be left behind. | Designer (leads), Frontend, QA | "Which color pairs fail contrast, and by how much?" | Designer: "Can we merge the contrast-token branch now?" |
-
-## Run it
-
-Requires Node.js 20 or later. No database server, Docker, or `.env` file is needed.
-
-```bash
-npm install
-npm run setup   # prisma generate + seed the SQLite book
-npm run dev     # http://localhost:43173
-```
-
-## Test it
-
-```bash
-npm test           # unit and route tests
-npm run test:a11y  # WCAG contrast and label checks
-npm run lint
-```
-
-`tests/suggested-credit-api.test.ts` fails until the suggested-credit client moves from the v1 to the v2 API. `npm run test:a11y` fails on contrast until the token update lands. Both are tracked as open work.
+| A. Catalog price change | Moving a plan price, such as Scale, ripples from `lib/plans.ts` into the credit cap, seed credits, dashboard MRR, price copy, and `tests/plans.test.ts`. | PM (leads), Backend, Frontend, QA | "What breaks if we change the Scale price?" | "Please ask the PM: Can we move Scale to $299 this quarter?" |
+| B. Suggested credit v1 to v2 | The suggested-credit client still selects v1, so `dsp_1043` shows $400 against a stored credit of $249 and the v2 contract test is red. | Backend (leads), Frontend, QA | "Why does dsp_1043 show $400 when the stored credit is $249?" | "Please ask the Backend: Can we delete the v1 suggested-credit route now?" "Please ask the QA: Is the red contract test blocking the release?" |
+| C. Shared FilterPills | Overdue and Needs review show every row: `FilterPills` writes `?state=` while pages and APIs read `?status=`, and no test covers list filtering. | Frontend (leads), Backend, QA | "Which commit broke the Overdue filter, and why wasn't it caught?" | "Please ask the Frontend: Should the filter fix change FilterPills or the pages and APIs?" |
+| D. Contrast tokens | `npm run test:a11y` reports seven failing contrast pairs. The token fix is on a branch, and the dispute donut's literal hex colors would be left behind. | Designer (leads), Frontend, QA | "Which color pairs fail contrast, and by how much?" | "Please ask the Designer: Can we merge the contrast-token branch now?" |
 
 ## Stack
 
@@ -104,14 +84,6 @@ Next.js (App Router), React, Tailwind CSS, Prisma on SQLite (`prisma/dev.db`, cr
 | `tests/` | Vitest suites; `tests/a11y` runs separately |
 
 The book date is fixed at 23 Aug 2026 (`lib/clock.ts`) so totals, aging, and screenshots stay stable.
-
-## Troubleshoot
-
-| Problem | What to do |
-| --- | --- |
-| Empty dashboard | Run `npm run db:reset`. |
-| Missing Prisma client | Run `npx prisma generate`, then `npx prisma db seed`. |
-| Port 43173 already in use | Stop the previous development server. |
 
 ## Credits
 
