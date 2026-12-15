@@ -5,7 +5,7 @@ title: Questions to try
 
 # Questions to try
 
-Ask these in your own words. The first set is answered from shared history, with citations. The second set needs the owner, so it is routed to that role's coordinator.
+Ask these in your own words. The first set is answered from shared history, with citations. The second set needs the owner, so each question names the role, and it is routed to that role's coordinator. Keep the role name when you rephrase.
 
 ## Answered from history
 
@@ -20,11 +20,11 @@ Ask these in your own words. The first set is answered from shared history, with
 
 | Scenario | Ask | Routed to |
 | --- | --- | --- |
-| A | "Can we move Scale to $299 this quarter?" | PM |
-| B | "Can we delete the v1 suggested-credit route now?" | Backend |
-| C | "Should the filter fix change FilterPills or the pages and APIs?" | Frontend |
-| D | "Can we merge the contrast-token branch now?" | Designer |
-| B | "Is the red contract test blocking the release?" | QA |
+| A | "Please ask the PM: Can we move Scale to $299 this quarter?" | PM |
+| B | "Please ask the Backend: Can we delete the v1 suggested-credit route now?" | Backend |
+| C | "Please ask the Frontend: Should the filter fix change FilterPills or the pages and APIs?" | Frontend |
+| D | "Please ask the Designer: Can we merge the contrast-token branch now?" | Designer |
+| B | "Please ask the QA: Is the red contract test blocking the release?" | QA |
 
 ## Then do the work
 

@@ -66,5 +66,5 @@ flowchart TD
 ## Ask
 
 - From history: "Why does dsp_1043 show $400 when the stored credit is $249?"
-- Routed to Backend: "Can we delete the v1 suggested-credit route now?"
-- Routed to QA: "Is the red contract test blocking the release?"
+- Routed to Backend: "Please ask the Backend: Can we delete the v1 suggested-credit route now?"
+- Routed to QA: "Please ask the QA: Is the red contract test blocking the release?"

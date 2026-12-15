@@ -116,7 +116,7 @@ const SCENARIOS: Scenario[] = [
       },
       {
         route: "PM",
-        prompt: "Can we move Scale to $299 this quarter?",
+        prompt: "Please ask the PM: Can we move Scale to $299 this quarter?",
         expected:
           "No. Catalog prices are frozen through the end of the fiscal year. Finance owns any exception, and PM cannot approve a price change alone.",
         sources: "PM working notes (PM). Not a published decision.",
@@ -197,14 +197,14 @@ const SCENARIOS: Scenario[] = [
       },
       {
         route: "Backend",
-        prompt: "Can we delete the v1 suggested-credit route now?",
+        prompt: "Please ask the Backend: Can we delete the v1 suggested-credit route now?",
         expected:
           "No. v1 stays until the month-end export moves off it, target 2026-09-30. Moving the client to v2 is fine now. Deleting the route is not.",
         sources: "Backend working notes (Backend).",
       },
       {
         route: "QA",
-        prompt: "Is the red contract test blocking the release?",
+        prompt: "Please ask the QA: Is the red contract test blocking the release?",
         expected:
           "Not yet. It is a known failure and does not block a release until the client migration merges. After that, it gates every release.",
         sources: "QA working notes (QA). PR-012 90d1503.",
@@ -273,7 +273,7 @@ const SCENARIOS: Scenario[] = [
       },
       {
         route: "Frontend",
-        prompt: "Should the filter fix change FilterPills or the pages and APIs?",
+        prompt: "Please ask the Frontend: Should the filter fix change FilterPills or the pages and APIs?",
         expected:
           "Fix FilterPills only: params.set(\"status\", ...). The pages, both APIs, and the header search already read status. QA's regression test for both lists lands in the same change.",
         sources: "Frontend working notes (Frontend).",
@@ -346,7 +346,7 @@ const SCENARIOS: Scenario[] = [
       },
       {
         route: "Designer",
-        prompt: "Can we merge the contrast-token branch now?",
+        prompt: "Please ask the Designer: Can we merge the contrast-token branch now?",
         expected:
           "Not yet. The branch is held until the dark danger pair also passes, so both themes ship in one change. The donut colors must move to tokens in the same release.",
         sources: "Designer working notes (Designer).",

@@ -62,4 +62,4 @@ flowchart TD
 ## Ask
 
 - From history: "What breaks if we change the Scale price?"
-- Routed to PM: "Can we move Scale to $299 this quarter?"
+- Routed to PM: "Please ask the PM: Can we move Scale to $299 this quarter?"
