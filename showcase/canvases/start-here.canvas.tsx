@@ -12,6 +12,9 @@ import {
 const SCENARIOS_CANVAS_URL =
   "https://cursor.com/canvas/store-3a9932a7-1909-4590-a1cc-a2b2403ead38/aa1ee473-96e7-46c0-b1c2-e144623b489a";
 
+const DEMO_QUESTIONS_URL =
+  "/cursor/stores/bc-d6414bfd-42f1-4cf6-832d-e069ab87143f/docs/team/demo-questions.md";
+
 const ROLES = [
   ["PM", "Product management", "Catalog, PRDs, scope"],
   ["Designer", "Design and accessibility", "Tokens, themes, accessibility"],
@@ -113,7 +116,7 @@ export default function StartHereCanvas() {
         <Text>
           Ask your coordinator anything about the team's work. If the shared history answers the question, you get the answer with citations. If only the owner would know, for example their intent, timing, or a decision they haven't published, the question goes to the owner's coordinator and the answer comes back attributed to them.
         </Text>
-        <Text>Copy the demo prompts from the scenario tabs, or try the questions in `docs/team/demo-questions.md`.</Text>
+        <Text>{`Copy the demo prompts from the scenario tabs, or try the [questions to try](${DEMO_QUESTIONS_URL}).`}</Text>
       </Step>
 
       <Divider />
