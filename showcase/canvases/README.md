@@ -9,7 +9,7 @@ The expected responses restate owner-only answers from the role notes on purpose
 | `start-here.canvas.tsx` | Start here tab | `library/start-here.md` |
 | `start-here.canvas.tsx` | One tab per scenario (A to D) | `library/scenarios/a-*.md` to `d-*.md` |
 
-The markdown stays the source of truth for the Project store, `ask-the-team`, and the task links. The canvas files restate that content as data (the `SCENARIOS`, `ROLES`, and `PATHS` constants), so a change to the library page needs the same change here.
+The markdown stays the source of truth for the Project store, `ask-the-team`, and the task links. The canvas file restates that content as data (the `SCENARIOS`, `ROLES`, and `PATHS` constants), so a change to the library page needs the same change here. The library page links "Where things are" and the demo questions with relative markdown links (for example `overview.md` and `../team/demo-questions.md`); the canvas shows the same paths as plain inline code (see below).
 
 ## How the seed would create it
 
